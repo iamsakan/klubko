@@ -1,43 +1,92 @@
-import { useQuery } from '@tanstack/react-query';
-import { StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { View } from 'react-native';
 
-// ZAČASNI zaslon za preverjanje povezave s Supabase.
+import {
+  Button,
+  Card,
+  colors,
+  Divider,
+  EmptyState,
+  ErrorState,
+  IconButton,
+  ListItem,
+  Loading,
+  Logo,
+  Screen,
+  SectionTitle,
+  spacing,
+  Text,
+  TextField,
+} from '@/ui';
+
+// ZAČASNI zaslon: galerija UI gradnikov za vizualno preverbo (korak 7).
 // V koraku 10 ga zamenja preusmeritev glede na prijavo in vlogo.
-export default function Home() {
-  const health = useQuery({
-    queryKey: ['supabase-health'],
-    queryFn: async () => {
-      // fetch nima časovne omejitve: če strežnik ne odgovori, bi čakali v nedogled.
-      // Po 5 s zahtevo prekinemo, da se prikaže napaka.
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 5000);
-      try {
-        const res = await fetch(`${process.env.EXPO_PUBLIC_SUPABASE_URL}/auth/v1/health`, {
-          headers: { apikey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '' },
-          signal: controller.signal,
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return true;
-      } catch (e) {
-        if (controller.signal.aborted) throw new Error('ni odgovora v 5 s');
-        throw e;
-      } finally {
-        clearTimeout(timer);
-      }
-    },
-  });
-
+export default function UiGallery() {
+  const [email, setEmail] = useState('');
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Pozdravljen v Klubku!</Text>
-      {health.isPending && <Text>Preverjam povezavo s Supabase …</Text>}
-      {health.isSuccess && <Text>Povezava s Supabase deluje ✅</Text>}
-      {health.isError && <Text>Supabase ni dosegljiv ❌ ({health.error.message})</Text>}
-    </View>
+    <Screen
+      title="Gradniki"
+      subtitle="Galerija UI gradnikov Klubko"
+      right={<Button size="sm" icon="add" label="Nova ekipa" onPress={() => undefined} />}
+    >
+      <View style={{ backgroundColor: colors.hero, padding: spacing.xl, borderRadius: 16 }}>
+        <Logo />
+      </View>
+
+      <SectionTitle title="Gumbi" />
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+        <Button label="Prijava" onPress={() => undefined} />
+        <Button label="Ustvari račun" variant="secondary" onPress={() => undefined} />
+        <Button label="Pozabljeno geslo?" variant="ghost" onPress={() => undefined} />
+        <Button label="Izbriši" variant="danger" icon="trash-outline" onPress={() => undefined} />
+        <Button label="Shranjujem" loading />
+      </View>
+
+      <SectionTitle title="Polja" />
+      <TextField label="E-pošta" icon="mail-outline" value={email} onChangeText={setEmail} />
+      <TextField label="Geslo" icon="lock-closed-outline" password />
+      <TextField label="Ime ekipe" error="Ime mora imeti vsaj 2 znaka." />
+
+      <SectionTitle title="Kartica in seznam" />
+      <Card onPress={() => undefined} accessibilityLabel="U10">
+        <Text variant="subheading">U10 – Cicibani</Text>
+        <Text variant="caption" color={colors.textMuted}>
+          8 igralcev
+        </Text>
+      </Card>
+      <Card padded={false}>
+        <ListItem icon="person-outline" title="Nik Novak" subtitle="#7 · 2016" onPress={() => undefined} />
+        <Divider />
+        <ListItem
+          icon="person-outline"
+          title="Luka Kranjc"
+          subtitle="#10 · 2016"
+          onPress={() => undefined}
+          trailing={
+            <IconButton
+              icon="trash-outline"
+              color={colors.danger}
+              accessibilityLabel="Izbriši"
+              onPress={() => undefined}
+            />
+          }
+        />
+      </Card>
+
+      <SectionTitle title="Stanja" />
+      <Loading rows={2} />
+      <Card>
+        <EmptyState
+          icon="people-outline"
+          title="Še ni igralcev"
+          message="Dodaj prvega igralca v ekipo."
+          actionLabel="Dodaj igralca"
+          onAction={() => undefined}
+        />
+      </Card>
+      <Card>
+        <ErrorState onRetry={() => undefined} />
+      </Card>
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8 },
-  title: { fontSize: 24, fontWeight: '700' },
-});

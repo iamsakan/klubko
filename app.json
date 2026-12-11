@@ -5,7 +5,7 @@
     "version": "0.1.0",
     "scheme": "klubko",
     "orientation": "portrait",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
     "ios": {
       "bundleIdentifier": "si.klubko.app",
       "supportsTablet": true
