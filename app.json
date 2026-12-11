@@ -1,0 +1,22 @@
+{
+  "expo": {
+    "name": "Klubko",
+    "slug": "klubko",
+    "version": "0.1.0",
+    "scheme": "klubko",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "si.klubko.app",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "si.klubko.app"
+    },
+    "web": {
+      "output": "single",
+      "bundler": "metro"
+    },
+    "plugins": ["expo-router"]
+  }
+}

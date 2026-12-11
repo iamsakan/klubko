@@ -1,0 +1,33 @@
+# odvisnosti
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+.metro-health-check*
+
+# generirane nativne mape (ustvari jih `expo prebuild`)
+/ios
+/android
+
+# skrivnosti – NIKOLI ne commitaj
+.env
+.env.local
+.env*.local
+
+# nastavitve Claude Code (osebne)
+.claude/
+
+# Supabase lokalne začasne datoteke
+supabase/.temp/
+supabase/.branches/
+
+# testi
+coverage/
+
+# razno
+*.tsbuildinfo
+npm-debug.*
+.DS_Store
