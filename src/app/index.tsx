@@ -1,4 +1,6 @@
 import { useState } from 'react';
+
+import { useAuth } from '@/features/auth/AuthProvider';
 import { View } from 'react-native';
 
 import {
@@ -23,6 +25,7 @@ import {
 // V koraku 10 ga zamenja preusmeritev glede na prijavo in vlogo.
 export default function UiGallery() {
   const [email, setEmail] = useState('');
+  const auth = useAuth();
   return (
     <Screen
       title="Gradniki"
@@ -32,6 +35,29 @@ export default function UiGallery() {
       <View style={{ backgroundColor: colors.hero, padding: spacing.xl, borderRadius: 16 }}>
         <Logo />
       </View>
+
+      <SectionTitle title="Stanje prijave (AuthProvider)" />
+      <Card>
+        {auth.loading ? (
+          <Text>Nalagam …</Text>
+        ) : auth.session ? (
+          <>
+            <Text variant="subheading">{auth.profile?.full_name}</Text>
+            <Text color={colors.textMuted}>
+              {auth.club?.name ?? 'brez kluba'} · vloga: {auth.role ?? '—'} · klubov:{' '}
+              {auth.memberships.length}
+            </Text>
+            <Button
+              label="Odjava"
+              variant="secondary"
+              onPress={auth.signOut}
+              style={{ marginTop: spacing.md }}
+            />
+          </>
+        ) : (
+          <Text color={colors.textMuted}>Nihče ni prijavljen.</Text>
+        )}
+      </Card>
 
       <SectionTitle title="Gumbi" />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
