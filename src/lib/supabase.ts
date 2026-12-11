@@ -24,7 +24,8 @@ export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey, {
     storage: AsyncStorage,
     autoRefreshToken: true,
     persistSession: true,
-    detectSessionInUrl: false,
+    detectSessionInUrl: false, // kodo iz e-poštne povezave obdela zaslon /auth/callback
+    flowType: 'pkce', // povezava iz e-pošte vrne enkratno kodo (?code=...), ki jo zamenjamo za sejo
   },
 });
 

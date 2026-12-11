@@ -50,7 +50,7 @@ export function ErrorState({ message, onRetry }: { message?: string; onRetry?: (
         Nekaj je šlo narobe
       </Text>
       <Text color={colors.textMuted} align="center" style={styles.message}>
-        {message ?? 'Podatkov ni bilo mogoče naložiti. Preveri povezavo in poskusi znova.'}
+        {message ?? 'Podatkov ni bilo mogoče naložiti. Preverite povezavo in poskusite znova.'}
       </Text>
       {onRetry ? <Button label="Poskusi znova" variant="secondary" icon="refresh" onPress={onRetry} /> : null}
     </View>

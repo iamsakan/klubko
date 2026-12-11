@@ -6,6 +6,7 @@ export { Icon, type IconName } from './Icon';
 export { Divider, ListItem, SectionTitle } from './ListItem';
 export { Loading } from './Loading';
 export { Logo } from './Logo';
+export { Notice } from './Notice';
 export { Screen } from './Screen';
 export { ScreenHeader } from './ScreenHeader';
 export { Text } from './Text';

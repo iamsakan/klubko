@@ -29,7 +29,7 @@ export interface ButtonProps {
   label: string;
   onPress?: () => void;
   variant?: Variant;
-  size?: 'md' | 'sm'; // sm = manjši gumb, npr. v glavi zaslona
+  size?: 'lg' | 'md' | 'sm'; // lg = glavni gumb obrazca (prijava), sm = manjši gumb, npr. v glavi zaslona
   icon?: IconName;
   loading?: boolean; // med shranjevanjem: vrtavka namesto ikone, gumb onemogočen
   disabled?: boolean;
@@ -59,7 +59,7 @@ export function Button({
       style={({ pressed }) => [
         styles.base,
         {
-          minHeight: size === 'sm' ? MIN_TOUCH : 48,
+          minHeight: size === 'lg' ? 54 : size === 'sm' ? MIN_TOUCH : 48,
           paddingHorizontal: size === 'sm' ? spacing.md : spacing.xl,
           backgroundColor: pressed ? c.bgPressed : c.bg,
           borderColor: c.border,
