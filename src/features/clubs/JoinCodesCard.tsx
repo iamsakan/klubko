@@ -36,7 +36,7 @@ export function JoinCodesCard({ clubId }: { clubId: string }) {
             <Fragment key={item.role}>
               {index > 0 ? <Divider /> : null}
               <View style={styles.row}>
-                <View style={styles.flex}>
+                <View style={styles.codeBox}>
                   <Text variant="caption" color={colors.textMuted}>
                     {CODE_LABELS[item.role]}
                   </Text>
@@ -73,13 +73,16 @@ export function JoinCodesCard({ clubId }: { clubId: string }) {
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
+  // ozek zaslon: če koda in gumb ne gresta v eno vrsto, gre gumb v naslednjo (flexWrap)
   row: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
+    justifyContent: 'space-between',
     gap: spacing.md,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
   },
+  codeBox: { flexGrow: 1 }, // brez krčenja: koda se nikoli ne prelomi sredi znakov
   code: { letterSpacing: 1 },
 });

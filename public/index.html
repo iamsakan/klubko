@@ -19,9 +19,14 @@
         height: 100%;
         background-color: #06140f;
       }
-      /* stran se ne drsi; drsijo zasloni (ScrollView) */
-      body {
+      /* Stran se nikoli ne drsi (ne navpično ne vodoravno) – drsijo samo zasloni (ScrollView).
+         "clip" (za razliko od "hidden") prepreči tudi samodejni zamik strani, npr. ko brskalnik
+         pokaže element v fokusu; "hidden" je rezerva za starejše brskalnike. */
+      html,
+      body,
+      #root {
         overflow: hidden;
+        overflow: clip;
       }
       /* aplikacija čez celo vidno višino; 100dvh = brez dela pod orodno vrstico mobilnega brskalnika */
       #root {
@@ -30,12 +35,13 @@
         height: 100dvh;
         flex: 1;
       }
-      /* Okvir fokusa: ob kliku z miško ga ni, pri premikanju s tipko Tab pa je viden (limetin),
-         da uporabniki tipkovnice vedo, kje so. */
-      :focus:not(:focus-visible) {
+      /* Okvir fokusa samo pri premikanju s tipko Tab (uporabniki tipkovnice morajo videti, kje so).
+         Ob dotiku ali kliku ga ni. Kaj je uporabnik nazadnje uporabil, zapiše skripta spodaj
+         (atribut data-tipkovnica na <html>), ker se brskalniki pri :focus-visible ne obnašajo enako. */
+      html:not([data-tipkovnica]) :focus {
         outline: none !important;
       }
-      :focus-visible {
+      html[data-tipkovnica] :focus {
         outline: 2px solid #c8f04b;
         outline-offset: 2px;
       }
@@ -45,5 +51,23 @@
   <body>
     <noscript>Za uporabo aplikacije Klubko omogočite JavaScript.</noscript>
     <div id="root"></div>
+    <script>
+      // Tipka Tab = uporabnik se premika s tipkovnico -> okvir fokusa je viden.
+      // Dotik ali klik -> okvir skrijemo.
+      document.addEventListener(
+        'keydown',
+        function (event) {
+          if (event.key === 'Tab') document.documentElement.setAttribute('data-tipkovnica', '');
+        },
+        true,
+      );
+      document.addEventListener(
+        'pointerdown',
+        function () {
+          document.documentElement.removeAttribute('data-tipkovnica');
+        },
+        true,
+      );
+    </script>
   </body>
 </html>

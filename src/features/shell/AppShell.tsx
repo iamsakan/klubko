@@ -303,6 +303,14 @@ const styles = StyleSheet.create({
   },
   // ikona (32) + razmik + napis (18) z rezervo, da napisi nikoli niso odrezani
   bottomItem: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: MIN_TOUCH + 14 },
-  pill: { width: 56, height: 32, borderRadius: radii.pill, alignItems: 'center', justifyContent: 'center' },
+  // širina 56, a nikoli širša od zavihka (pri 320 px je zavihek ožji od 56)
+  pill: {
+    width: '100%',
+    maxWidth: 56,
+    height: 32,
+    borderRadius: radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   pillActive: { backgroundColor: colors.primarySoft },
 });
