@@ -6,14 +6,15 @@ uporablja javni (anon) ključ, zato so pravila v bazi edina prava zaščita poda
 
 Shema nastane iz migracij v [supabase/migrations](../supabase/migrations) (po vrsti):
 
-| Migracija                                      | Vsebina                                                                              |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `20261211090317_jedro.sql`                     | profili, klubi, člani, kode, ekipe, trenerji, igralci, starši; pomožne funkcije; RPC |
-| `20261211090903_nova_koda.sql`                 | nova koda za pridružitev (`regenerate_join_code`), popravki pravic                   |
-| `20261211091020_dogodki.sql`                   | dogodki, potrditve udeležbe, prisotnost                                              |
-| `20261211091636_obvestila_napredek_racuni.sql` | obvestila, žetoni za push, vaje in rezultati, računi                                 |
-| `20261211230343_besedila_napak.sql`            | poenotena sporočila napak v RPC (vikanje)                                            |
-| `20261212103828_povezave_na_profile.sql`       | tuji ključi `user_id → profiles`, da lahko k vrstici naložimo ime osebe              |
+| Migracija                                      | Vsebina                                                                                          |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `20261211090317_jedro.sql`                     | profili, klubi, člani, kode, ekipe, trenerji, igralci, starši; pomožne funkcije; RPC             |
+| `20261211090903_nova_koda.sql`                 | nova koda za pridružitev (`regenerate_join_code`), popravki pravic                               |
+| `20261211091020_dogodki.sql`                   | dogodki, potrditve udeležbe, prisotnost                                                          |
+| `20261211091636_obvestila_napredek_racuni.sql` | obvestila, žetoni za push, vaje in rezultati, računi                                             |
+| `20261211230343_besedila_napak.sql`            | poenotena sporočila napak v RPC (vikanje)                                                        |
+| `20261212103828_povezave_na_profile.sql`       | tuji ključi `user_id → profiles`, da lahko k vrstici naložimo ime osebe                          |
+| `20261212183519_clanstvo_v_klubu.sql`          | pravice trenerja in starša vezane na članstvo; pospravljanje ob izstopu; zaščita zadnjega admina |
 
 Vsaka politika RLS ima v migraciji komentar, kaj dovoli (`-- BERE: …`, `-- UREJA: …`). Tam je vedno
 natančen odgovor; ta dokument je povzetek.
@@ -201,14 +202,14 @@ Pomožne funkcije uporabljajo politike RLS. Vse so `security definer` z `search_
 pravicami lastnika (zato lahko preberejo `club_members`, ne da bi se politike zapletle same vase) in
 vedno vrnejo odgovor samo za **trenutnega** uporabnika (`auth.uid()`).
 
-| Funkcija                           | Vrne `true`, če je prijavljeni uporabnik …       |
-| ---------------------------------- | ------------------------------------------------ |
-| `is_club_member(club_id)`          | član kluba (katerakoli vloga)                    |
-| `is_club_admin(club_id)`           | admin kluba                                      |
-| `is_coach_of_team(team_id)`        | trener ekipe                                     |
-| `is_guardian_of_player(player_id)` | starš igralca                                    |
-| `can_manage_player(player_id)`     | admin igralčevega kluba ali trener njegove ekipe |
-| `can_manage_event(event_id)`       | admin kluba ali trener ekipe dogodka             |
+| Funkcija                           | Vrne `true`, če je prijavljeni uporabnik …                                  |
+| ---------------------------------- | --------------------------------------------------------------------------- |
+| `is_club_member(club_id)`          | član kluba (katerakoli vloga)                                               |
+| `is_club_admin(club_id)`           | admin kluba                                                                 |
+| `is_coach_of_team(team_id)`        | trener ekipe: vpisan v `team_coaches` **in** v klubu ekipe trener ali admin |
+| `is_guardian_of_player(player_id)` | starš igralca: vpisan v `player_guardians` **in** član igralčevega kluba    |
+| `can_manage_player(player_id)`     | admin igralčevega kluba ali trener njegove ekipe                            |
+| `can_manage_event(event_id)`       | admin kluba ali trener ekipe dogodka                                        |
 
 RPC (klic iz aplikacije: `supabase.rpc('ime', { ... })`) za dejanja, ki jih z navadnim `insert` ne bi mogli
 varno dovoliti:
@@ -217,11 +218,25 @@ varno dovoliti:
 | ----------------------------------------- | ------------------------------------------------------------------ |
 | `create_club(p_name, p_city)`             | ustvari klub, ustvarjalca doda kot admina, ustvari obe kodi        |
 | `join_club(p_code)`                       | pridruži prijavljenega uporabnika klubu z vlogo, ki jo določa koda |
-| `link_guardian(p_player_id, p_email)`     | poveže starša (člana kluba z vlogo starš) z igralcem               |
+| `link_guardian(p_player_id, p_email)`     | poveže člana kluba (po e-pošti) z igralcem kot starša              |
 | `regenerate_join_code(p_club_id, p_role)` | admin ustvari novo kodo (stara neha delovati)                      |
 
 Napake vrnejo sporočilo v slovenščini (koda `P0001` ali `42501`); aplikacija ga pokaže uporabniku
 (glej `errorMessage` v [src/lib/errors.ts](../src/lib/errors.ts)).
+
+### Članstvo v klubu je pogoj za vse pravice
+
+Vrstica v `team_coaches` ali `player_guardians` sama ne daje pravic – uporabnik mora biti tudi član kluba
+(pomožni funkciji zgoraj). Poleg tega dva sprožilca (trigger) na `club_members` skrbita, da ne ostanejo
+stare povezave:
+
+| Sprožilec                         | Kdaj                                | Kaj naredi                                                                         |
+| --------------------------------- | ----------------------------------- | ---------------------------------------------------------------------------------- |
+| `club_members_cleanup_links`      | član izstopi ali ga admin odstrani  | izbriše njegove vrstice v `team_coaches` in `player_guardians` za ta klub          |
+|                                   | vloga se spremeni v `stars`         | izbriše njegove vrstice v `team_coaches` za ta klub (otroci ostanejo)              |
+| `club_members_protect_last_admin` | brisanje ali sprememba vloge admina | zavrne, če bi klub ostal brez admina (`P0001`); brisanje celega kluba je dovoljeno |
+
+Preverja jih test [clanstvo.test.sql](../supabase/tests/database/clanstvo.test.sql).
 
 ## Kdo sme kaj (povzetek RLS)
 
@@ -232,7 +247,7 @@ igralci/dogodki; starš – njegovi otroci, njihove ekipe in dogodki.
 | ------------------ | ------------------------------------------------- | ------------------------ | -------------------------------------------- |
 | `profiles`         | B člane kluba, U svoj                             | B člane kluba, U svoj    | B svoj profil ter admine in trenerje, U svoj |
 | `clubs`            | B U I                                             | B                        | B                                            |
-| `club_members`     | B U I                                             | B, izstop                | B, izstop                                    |
+| `club_members`     | B U I (zadnji admin ostane)                       | B, izstop                | B, izstop                                    |
 | `club_join_codes`  | B obe, nova koda                                  | B samo kodo za starše    | –                                            |
 | `teams`            | B D U I                                           | B U svoje                | B ekipe svojih otrok                         |
 | `team_coaches`     | B D I                                             | B svoje                  | B ekipe svojih otrok                         |
@@ -274,6 +289,9 @@ Pravila preverjata `npm run db:test` (pgTAP, [supabase/tests/database](../supaba
   vendar ne vidi nobenega igralca, dokler ga admin ali trener ne poveže z otrokom. Kodo vidita admin in
   trener (v »Več«, da lahko trener sam povabi starše); novo kodo, ki staro razveljavi, lahko ustvari samo
   admin – če koda pride v napačne roke, mora trener prositi vodstvo kluba.
+- **Zadnji admin ne more izstopiti iz kluba**, mu odvzeti vloge ali izbrisati računa (brisanje uporabnika
+  v `auth.users` bi izbrisalo tudi članstvo, kar sprožilec zavrne). Najprej mora določiti drugega admina
+  ali izbrisati klub.
 - **Ni dnevnika sprememb** (kdo je kdaj kaj spremenil). Nekatere tabele hranijo le avtorja
   (`created_by`, `recorded_by`, `responded_by`).
 - **Obvestila se ne pošiljajo samodejno.** Vrstica v `notifications` je le zapis v nabiralniku;

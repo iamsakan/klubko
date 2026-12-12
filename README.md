@@ -152,6 +152,7 @@ npm run db:test
 
 - Testi so v [supabase/tests/database](supabase/tests/database), npr.
   [rls_stars.test.sql](supabase/tests/database/rls_stars.test.sql): starš vidi svojega otroka, tujega igralca pa ne.
+  [clanstvo.test.sql](supabase/tests/database/clanstvo.test.sql): pravice so vezane na članstvo v klubu, zadnji admin je zaščiten.
 - Vsak test si sam pripravi podatke v transakciji in jih na koncu z `rollback` pobriše, zato ni odvisen od
   `seed.sql` in v bazi ničesar ne pusti.
 - Uporabnika "prijaviš" z `set local role authenticated` in `set local request.jwt.claims = '{"sub": "<id>"}'`
@@ -196,3 +197,4 @@ Lokalno se e-pošta ne pošilja zares – poišči jo v Mailpitu na http://127.0
 - [docs/kako-dodati-modul.md](docs/kako-dodati-modul.md) – kako skupina doda svoj modul, korak za korakom
 - [CONTRIBUTING.md](CONTRIBUTING.md) – veje, commiti, pull requesti in spremembe baze
 - [docs/objava.md](docs/objava.md) – objava na Vercel in Supabase v oblaku, seznam pred javno objavo
+- [docs/naloge.md](docs/naloge.md) – naloge do dokončane aplikacije (oznake KOL-1, UDE-1 … iz issuejev), vrstni red in razdelitev
