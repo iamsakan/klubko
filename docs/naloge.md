@@ -1,8 +1,8 @@
 # Naloge do dokončane aplikacije
 
-> **Issueji na GitHubu so po modulih in za podrobnosti kažejo sem.** Vsaka naloga ima oznako
-> (npr. `KOL-1`, `UDE-1`), ki jo uporabimo v imenu veje, v PR-ju in v issueju, npr.
-> veja `feature/koledar-seznam-dogodkov`, PR »KOL-1: seznam dogodkov«.
+> **Issueji na GitHubu (#1–#11) so po modulih in za podrobnosti kažejo sem.** Vsak issue ima enega
+> lastnika. Vsaka naloga ima oznako (npr. `KOL-1`, `UDE-1`), ki jo uporabimo v imenu veje in v PR-ju, npr.
+> veja `feature/koledar-seznam-dogodkov`, PR »KOL-1: seznam dogodkov (#1)«.
 
 Cilj: aplikacija Klubko je v celoti dokončana in objavljena – spletna različica na Vercelu, baza v
 Supabase v oblaku (Frankfurt) – in jo profesor preizkusi na telefonu prek **Expo Go** in **Android APK**.
@@ -15,21 +15,21 @@ veje in PR v [CONTRIBUTING.md](../CONTRIBUTING.md), tabele in pravila dostopa v
 
 ## Pregled
 
-| Modul (issue na GitHubu) | Naloge                               | Kdo                                            |
-| ------------------------ | ------------------------------------ | ---------------------------------------------- |
-| Infrastruktura in objava | INF-1, INF-2 ✅, INF-3, INF-4, OBJ-1 | INF-2/3/4: vodja projekta; INF-1, OBJ-1: ekipa |
-| Skupni gradniki          | SKU-1 ✅                             | narejeno v osnovi                              |
-| Koledar in dogodki       | KOL-1, KOL-2, KOL-3                  | ekipa                                          |
-| Potrjevanje udeležbe     | UDE-1, UDE-2                         | ekipa                                          |
-| Prisotnost               | PRI-1, PRI-2                         | ekipa                                          |
-| Obvestila                | OBV-1, OBV-2, OBV-3                  | ekipa                                          |
-| Napredek igralcev        | NAP-1, NAP-2                         | ekipa                                          |
-| Računi                   | RAC-1, RAC-2, RAC-3                  | ekipa                                          |
-| Upravljanje kluba        | KLU-1, KLU-2                         | ekipa                                          |
-| Profil in račun          | PRO-1, PRO-2                         | ekipa                                          |
-| Pravno                   | PRA-1                                | ekipa                                          |
-| Nadzorna plošča          | DOM-1                                | ekipa                                          |
-| Kakovost in varnost      | KAK-1, KAK-2                         | ekipa                                          |
+| Issue na GitHubu                | Naloge                                       | Lastnik           |
+| ------------------------------- | -------------------------------------------- | ----------------- |
+| #1 Koledar in dogodki           | KOL-1, KOL-2, KOL-3                          | oseba 1           |
+| #2 Potrjevanje udeležbe         | UDE-1, UDE-2                                 | oseba 2           |
+| #3 Prisotnost                   | PRI-1, PRI-2                                 | oseba 2           |
+| #4 Obvestila                    | OBV-1, OBV-2, OBV-3                          | oseba 3           |
+| #5 Napredek igralcev            | NAP-1, NAP-2                                 | oseba 4           |
+| #6 Računi in plačila            | RAC-1, RAC-2, RAC-3                          | oseba 4           |
+| #7 Nadzorna plošča              | DOM-1                                        | oseba 1           |
+| #8 Testi in CI                  | INF-1, KAK-1, KAK-2                          | oseba 5           |
+| #9 Brisanje računa              | PRO-2                                        | oseba 2           |
+| #10 Upravljanje kluba in profil | KLU-1, KLU-2, PRO-1                          | oseba 5           |
+| #11 Pravno                      | PRA-1                                        | oseba 1           |
+| – (brez issueja)                | INF-2 ✅, INF-4, OBJ-1; INF-3 ⛔ ne izvajamo | Anel              |
+| – (brez issueja)                | SKU-1 ✅ skupni gradniki                     | narejeno v osnovi |
 
 Obseg: **majhen** (1 točka) ≈ nekaj dni, **srednji** (2) ≈ teden, **velik** (3) ≈ več kot teden.
 
@@ -46,36 +46,16 @@ Poleg meril pri posamezni nalogi:
 
 ---
 
-## Infrastruktura in objava
+## Naredi Anel (vodja projekta)
 
-### INF-1 – CI na GitHubu: preverjanje, testi in gradnja ob vsakem PR
+Teh nalog ni med issueji. Anel je tudi skrbnik baze: po vsakem združenem PR-ju z migracijo izvede
+`npx supabase db push --remote`.
 
-**Kaj in zakaj.** Zdaj teste vsak poganja ročno. Ko dela vzporedno pet ljudi, mora GitHub sam preveriti
-vsak PR, da `main` vedno deluje.
-
-**Naloge.**
-
-- `.github/workflows/ci.yml` ob vsakem PR in pushu na `main`:
-  - job **app**: `npm ci`, `npm run check`, `npm test`, `npm run build:web` (z izmišljenima vrednostma
-    `EXPO_PUBLIC_SUPABASE_URL` in `EXPO_PUBLIC_SUPABASE_ANON_KEY` – gradnja ne potrebuje prave baze)
-  - job **db**: `supabase/setup-cli`, `supabase db start` (izvede migracije in seed), `npm run db:test`
-- V GitHubu zaščiti `main` (Settings → Branches): obvezen PR, 1 odobritev, oba joba uspešna.
-- V `README.md` (razdelek Testi) in `CONTRIBUTING.md` zapiši, da CI preverja PR-je.
-
-**Vloge.** Ne zadeva vlog. **Datoteke.** Novo `.github/workflows/ci.yml`; `README.md`, `CONTRIBUTING.md`.
-**Odvisnosti.** Nobenih – **naredi čim prej**. **Obseg.** Srednji.
-
-**Sprejemna merila.**
-
-- [ ] PR z namerno napako v lintu ali testu dobi rdeč status, popravljen zelenega.
-- [ ] Job db izvede vse migracije in `npm run db:test` gre skozi.
-- [ ] `main` je zaščitena (PR, 1 odobritev, uspešen CI); skrivnosti niso potrebne in niso v repozitoriju.
-
-### INF-2 – Produkcijsko okolje: Supabase v oblaku in Vercel _(naredi vodja projekta)_ – ✅ narejeno
+### INF-2 – Produkcijsko okolje: Supabase v oblaku in Vercel – ✅ narejeno
 
 > **Narejeno.** Stran: [https://klubko-si.vercel.app](https://klubko-si.vercel.app), projekt Supabase
 > `hebmynjbbrasybcsowdb` (Frankfurt). Kako je objava potekala in ukazi za nove migracije
-> (`npx supabase db push --remote`) so v [objava.md](objava.md). Potrjevanje e-pošte je do INF-3 izklopljeno.
+> (`npx supabase db push --remote`) so v [objava.md](objava.md). Potrjevanje e-pošte je izklopljeno; registracija deluje brez e-pošte.
 
 **Kaj in zakaj.** Za predogled PR-jev in objavo potrebujemo bazo v oblaku in spletno stran na Vercelu.
 Postopek je v [objava.md](objava.md) (koraki 1–5).
@@ -97,28 +77,7 @@ Postopek je v [objava.md](objava.md) (koraki 1–5).
 - [x] Na produkcijskem URL delujejo registracija, ustvarjanje kluba in pridružitev s kodo; osvežitev na globoki povezavi ne vrne 404.
 - [x] Vsak PR dobi predogled na Vercelu; ključ `service_role` ni na Vercelu ne v repozitoriju.
 
-### INF-3 – E-pošta: lastni SMTP, slovenske predloge, nastavitve prijave _(naredi vodja projekta)_
-
-**Kaj in zakaj.** Vgrajeni e-poštni strežnik Supabase pošlje le nekaj sporočil na uro in samo članom ekipe
-projekta. Brez lastnega SMTP se pravi uporabniki ne morejo registrirati ne ponastaviti gesla.
-
-**Naloge.**
-
-- Ponudnik SMTP (npr. Brevo omogoča preverjen naslov pošiljatelja brez lastne domene; Resend in Postmark
-  zahtevata domeno s SPF/DKIM) → Supabase → Authentication → Emails → SMTP Settings.
-- Slovenske predloge (vikanje): Confirm signup, Reset password, Change email; povezava ostane
-  `{{ .ConfirmationURL }}`.
-- Auth: **vklopi** Confirm email (zdaj je izklopljen, ker ni SMTP), najmanj 8 znakov gesla, pregled omejitev pošiljanja.
-- Zapis v `objava.md` (brez gesel).
-
-**Odvisnosti.** INF-2. **Obseg.** Majhen.
-
-**Sprejemna merila.**
-
-- [ ] Registracija z naslovom zunaj ekipe dobi slovensko e-pošto; povezava prijavi uporabnika na produkcijski domeni.
-- [ ] Pozabljeno geslo deluje do konca; povezava iz e-pošte deluje tudi na telefonu (APK iz INF-4).
-
-### INF-4 – Mobilna aplikacija: ikona, zaslon ob zagonu, Android APK _(naredi vodja projekta)_
+### INF-4 – Mobilna aplikacija: ikona, zaslon ob zagonu, Android APK
 
 **Kaj in zakaj.** Profesor bo aplikacijo preizkusil na telefonu: na Androidu z nameščenim APK, sicer v
 **Expo Go**. Projekt zdaj nima ikone (ni mape `assets/`).
@@ -141,32 +100,37 @@ projekta. Brez lastnega SMTP se pravi uporabniki ne morejo registrirati ne ponas
 - [ ] Povezava iz e-pošte (`klubko://auth/callback`) odpre aplikacijo in prijavi uporabnika.
 - [ ] Aplikacija se odpre v Expo Go na Androidu in iPhonu (razvojni strežnik).
 
-### OBJ-1 – Javna objava in predaja aplikacije profesorju
+### OBJ-1 – Končna objava in predaja aplikacije profesorju
 
-**Kaj in zakaj.** Zaključek: seznam »Pred javno objavo« iz [objava.md](objava.md) je odkljukan, profesor
-ima vse za preizkus.
+**Kaj in zakaj.** Zaključek: vsi moduli so združeni in objavljeni, profesor ima vse za preizkus.
 
 **Naloge.**
 
-- Odkljukaj »Pred javno objavo« (SMTP – INF-3, zasebnost – PRA-1, brisanje računa – PRO-2,
-  pregled RLS – KAK-2, varnostne kopije).
+- Odkljukaj točke »Pred javno objavo« iz [objava.md](objava.md), ki veljajo za predajo: zasebnost (PRA-1),
+  brisanje računa (PRO-2), pregled RLS (KAK-2), ni testnih podatkov.
 - Počisti bazo v oblaku: `select email from auth.users where email like '%@klubko.test';` vrne 0 vrstic;
   izbriši testne podatke ekipe.
 - Predstavitveni klub ustvari **prek aplikacije** (ne s seedom): računi za profesorja (admin, trener, starš)
-  z močnimi gesli, ki jih vodja projekta deli zasebno; nekaj ekip, igralcev, dogodkov, računov, obvestil.
+  z močnimi gesli, ki jih Anel deli zasebno; nekaj ekip, igralcev, dogodkov, računov, obvestil.
 - `docs/navodila-za-preizkus.md`: URL spletne strani, povezava do APK, kako odpreti v Expo Go, računi,
   kaj preizkusiti po vlogah.
 - Končni preizkus po scenariju: Android (APK), Expo Go in splet na telefonu.
-- V `README.md` produkcijski URL; izdaja `v1.0.0` na GitHubu.
+- Izdaja `v1.0.0` na GitHubu (produkcijski URL je v `README.md` že zapisan).
 
-**Vloge.** Vse tri, po scenariju. **Odvisnosti.** Vse ostale naloge (vsaj INF-2/3/4, KLU-1, PRO-2,
-PRA-1, KAK-2 in vsi moduli); sodelovanje z vodjo projekta. **Obseg.** Srednji.
+**Vloge.** Vse tri, po scenariju. **Odvisnosti.** Vse ostale naloge (INF-4, KLU-1, PRO-2, PRA-1, KAK-2 in
+vsi moduli). **Obseg.** Srednji.
 
 **Sprejemna merila.**
 
-- [ ] Seznam »Pred javno objavo« je v celoti odkljukan.
+- [ ] Točke »Pred javno objavo«, ki veljajo za predajo, so odkljukane.
 - [ ] Profesorjev scenarij gre skozi na Androidu (APK), v Expo Go in v brskalniku na telefonu.
 - [ ] V produkciji ni testnih uporabnikov iz seeda; CI je zelen; izdaja `v1.0.0` obstaja.
+
+### INF-3 – E-pošta z lastnim SMTP – ⛔ ne izvajamo
+
+> **Ne izvajamo.** Potrjevanje e-pošte je izklopljeno, registracija deluje brez e-pošte. Lastni SMTP bi bil
+> potreben le, če bi aplikacijo uporabljali pravi klubi – to je zapisano kot opomba na seznamu
+> [Pred javno objavo](objava.md#pred-javno-objavo).
 
 ---
 
@@ -191,7 +155,9 @@ PRA-1, KAK-2 in vsi moduli); sodelovanje z vodjo projekta. **Obseg.** Srednji.
 
 ---
 
-## Koledar in dogodki
+## #1 Koledar in dogodki
+
+**Issue #1** · lastnik: **oseba 1** · 5 točk
 
 ### KOL-1 – Koledar: seznam dogodkov in podrobnosti dogodka za vse vloge
 
@@ -274,7 +240,9 @@ vpis prisotnosti.
 
 ---
 
-## Potrjevanje udeležbe
+## #2 Potrjevanje udeležbe
+
+**Issue #2** · lastnik: **oseba 2** · 3 točke
 
 ### UDE-1 – Starš potrdi udeležbo otroka
 
@@ -325,7 +293,9 @@ skupni datoteki). **Obseg.** Majhen.
 
 ---
 
-## Prisotnost
+## #3 Prisotnost
+
+**Issue #3** · lastnik: **oseba 2** · 3 točke
 
 ### PRI-1 – Vpis prisotnosti na dogodku (admin, trener)
 
@@ -373,7 +343,9 @@ prej s seedom). **Obseg.** Srednji.
 
 ---
 
-## Obvestila
+## #4 Obvestila
+
+**Issue #4** · lastnik: **oseba 3** · 7 točk
 
 ### OBV-1 – Nabiralnik obvestil in značka neprebranih
 
@@ -424,7 +396,7 @@ sotrenerjem. Starš: ne pošilja (RLS `notifications_insert`).
 
 ### OBV-3 – Potisna obvestila (Expo push in Edge Function)
 
-**Kaj in zakaj.** Starš za novo obvestilo izve takoj. Preizkus na Android APK (INF-4); v Expo Go potisna
+**Kaj in zakaj.** Starš za novo obvestilo izve takoj. Preizkus na Android APK (INF-4, Anel); v Expo Go potisna
 obvestila niso zanesljiva, na webu jih ne izvajamo.
 
 **Naloge.**
@@ -436,7 +408,7 @@ obvestila niso zanesljiva, na webu jih ne izvajamo.
   izbriše žetone z `DeviceNotRegistered`.
 - Dotik obvestila odpre podrobnosti; namestitev funkcije in webhooka zapiši v `objava.md`.
 
-**Tabele.** `push_tokens`, `notifications`. **Odvisnosti.** OBV-2, INF-4 in INF-2 (vodja projekta).
+**Tabele.** `push_tokens`, `notifications`. **Odvisnosti.** OBV-2, INF-4 (APK, Anel).
 **Obseg.** Velik.
 
 **Sprejemna merila.**
@@ -447,7 +419,9 @@ obvestila niso zanesljiva, na webu jih ne izvajamo.
 
 ---
 
-## Napredek igralcev
+## #5 Napredek igralcev
+
+**Issue #5** · lastnik: **oseba 4** · 3 točke
 
 ### NAP-1 – Vaje in testi kluba
 
@@ -497,7 +471,9 @@ Nobenih. **Obseg.** Majhen.
 
 ---
 
-## Računi
+## #6 Računi in plačila
+
+**Issue #6** · lastnik: **oseba 4** · 5 točk
 
 ### RAC-1 – Računi za vodstvo: seznam, filter, stanje
 
@@ -563,7 +539,135 @@ Nobenih. **Obseg.** Majhen.
 
 ---
 
-## Upravljanje kluba
+## #7 Nadzorna plošča
+
+**Issue #7** · lastnik: **oseba 1** · 2 točki
+
+### DOM-1 – Nadzorna plošča za vodstvo kluba
+
+**Kaj in zakaj.** Admin po prijavi na enem mestu vidi stanje kluba.
+
+**Naloge.**
+
+- `src/app/admin/index.tsx` (pozdrav ostane): število ekip in igralcev, igralci brez ekipe; naslednjih
+  5 dogodkov; odprti računi (število, vsota, zapadli); prisotnost zadnjih 30 dni po ekipah.
+- API iz KOL-1, RAC-1, PRI-2; štetja z `select('id', { count: 'exact', head: true })`.
+
+**Gradniki.** `StatGrid` + `StatTile` (s `progress` za prisotnost), `formatEur`, `formatDayHeading`, `formatTime`, `invoiceBadge`.
+
+**Vloge.** Admin. **Odvisnosti.** KOL-1, RAC-1, PRI-2. **Obseg.** Srednji.
+
+**Sprejemna merila.**
+
+- [ ] Na seedu so številke pravilne (2 ekipi, 15 igralcev, 3 računi …); nov klub pokaže prazna stanja.
+- [ ] Kartice v mreži na širokem zaslonu, ena pod drugo na telefonu.
+
+---
+
+## #8 Testi in CI
+
+**Issue #8** · lastnik: **oseba 5** · 5 točk
+
+### INF-1 – CI na GitHubu: preverjanje, testi in gradnja ob vsakem PR
+
+**Kaj in zakaj.** Zdaj teste vsak poganja ročno. Ko dela vzporedno pet ljudi, mora GitHub sam preveriti
+vsak PR, da `main` vedno deluje.
+
+**Naloge.**
+
+- `.github/workflows/ci.yml` ob vsakem PR in pushu na `main`:
+  - job **app**: `npm ci`, `npm run check`, `npm test`, `npm run build:web` (z izmišljenima vrednostma
+    `EXPO_PUBLIC_SUPABASE_URL` in `EXPO_PUBLIC_SUPABASE_ANON_KEY` – gradnja ne potrebuje prave baze)
+  - job **db**: `supabase/setup-cli`, `supabase db start` (izvede migracije in seed), `npm run db:test`
+- V GitHubu zaščiti `main` (Settings → Branches): obvezen PR, 1 odobritev, oba joba uspešna.
+- V `README.md` (razdelek Testi) in `CONTRIBUTING.md` zapiši, da CI preverja PR-je.
+
+**Vloge.** Ne zadeva vlog. **Datoteke.** Novo `.github/workflows/ci.yml`; `README.md`, `CONTRIBUTING.md`.
+**Odvisnosti.** Nobenih – **naredi čim prej**. **Obseg.** Srednji.
+
+**Sprejemna merila.**
+
+- [ ] PR z namerno napako v lintu ali testu dobi rdeč status, popravljen zelenega.
+- [ ] Job db izvede vse migracije in `npm run db:test` gre skozi.
+- [ ] `main` je zaščitena (PR, 1 odobritev, uspešen CI); skrivnosti niso potrebne in niso v repozitoriju.
+
+### KAK-1 – Testi pravic (pgTAP) za jedro in RPC
+
+**Kaj in zakaj.** Obstajata testa `rls_stars.test.sql` in `clanstvo.test.sql`. Jedro in RPC morajo biti
+pokriti, da moduli ne pokvarijo obstoječih pravil.
+
+**Naloge** (novi testi v `supabase/tests/database/`, po vzoru obstoječih – lastni podatki, `rollback`):
+
+- RLS vklopljen na vseh tabelah `public`; `anon` nima pravic na tabelah.
+- Trener ne vidi tuje ekipe in igralcev; ne more vstaviti igralca v tujo ekipo ali ga premakniti tja.
+- Starš ne more urejati igralca ali ekipe; ne vidi drugih staršev (`profiles`).
+- Admin kluba A ne vidi ničesar iz kluba B.
+- `club_join_codes`: trener samo kodo za starše, starš nobene.
+- RPC: `join_club` (napačna koda, že član), `link_guardian` (ni član, ni pravic), `regenerate_join_code`
+  (trener → `42501`), `create_club` (ustvarjalec admin, obe kodi).
+
+**Odvisnosti.** Nobenih. **Obseg.** Srednji.
+
+**Sprejemna merila.**
+
+- [ ] Testi gredo skozi lokalno in v CI.
+- [ ] Vsaj en test je preverjen z namerno pokvarjeno politiko (opisano v PR).
+- [ ] `README.md` (Testi) našteje testne datoteke.
+
+### KAK-2 – Varnostni pregled pred objavo
+
+**Kaj in zakaj.** Zadnja kontrola, ko so vsi moduli združeni, pred OBJ-1.
+
+**Naloge.**
+
+- Supabase → Advisors: Security Advisor brez opozoril; Performance Advisor (indeksi na tujih ključih).
+- Pregled politik in funkcij iz migracij modulov: komentarji, `security definer` z `set search_path = ''`,
+  RPC odvzeti `public` in `anon`.
+- `service_role` ni v repozitoriju (tudi v zgodovini), na Vercelu ne v EAS – samo v skrivnostih funkcij.
+- Nastavitve Auth (potrjevanje e-pošte je namenoma izklopljeno, dolžina gesla, omejitve).
+- Vsak modul ima vsaj en pgTAP test za tujo vlogo. Popravki z novo migracijo.
+
+**Odvisnosti.** Vsi moduli združeni. **Obseg.** Majhen.
+
+**Sprejemna merila.**
+
+- [ ] Security Advisor brez opozoril (ali utemeljitev).
+- [ ] Seznam pregledanih politik in testov v opisu PR; najdene napake popravljene z migracijo in testom.
+
+---
+
+## #9 Brisanje računa
+
+**Issue #9** · lastnik: **oseba 2** · 2 točki
+
+### PRO-2 – Brisanje uporabniškega računa
+
+**Kaj in zakaj.** Zahteva GDPR in pogoj za Google Play; na seznamu »Pred javno objavo« je to odprto.
+
+**Naloge.**
+
+- Edge Function `supabase/functions/delete-account/`: preveri JWT klicatelja, nato z `auth.admin.deleteUser`
+  (`service_role` samo na strežniku) izbriše uporabnika. Ostalo se izbriše prek `on delete cascade`.
+- Zadnji admin kluba: baza brisanje že zavrne (sprožilec iz `clanstvo_v_klubu`). Funkcija naj to preveri
+  vnaprej in vrne »Najprej predajte vodenje kluba ali izbrišite klub.«
+- Gumb »Izbriši račun« (potrditev z vpisom `IZBRIŠI`: `useConfirm` z `requireText`), nato odjava.
+- Namestitev funkcije v `objava.md`; posodobi seznam »Pred javno objavo«.
+
+**Gradniki.** `useConfirm` z `requireText: 'IZBRIŠI'`, `errorMessage`.
+
+**Odvisnosti.** Nobenih (INF-2 je narejen; funkcijo v oblak namesti Anel). **Obseg.** Srednji.
+
+**Sprejemna merila.**
+
+- [ ] Starš izbriše račun: ni več profila, članstva, povezav z otroki; igralci ostanejo.
+- [ ] Zadnji admin dobi jasno sporočilo; `service_role` je samo v skrivnostih funkcije.
+- [ ] Preizkus lokalno (`supabase functions serve`) in v oblaku je opisan v PR.
+
+---
+
+## #10 Upravljanje kluba in profil
+
+**Issue #10** · lastnik: **oseba 5** · 3 točke
 
 ### KLU-1 – Člani kluba: seznam, sprememba vloge, odstranitev, izstop
 
@@ -615,10 +719,6 @@ izbrisati klub z vsemi podatki.
 - [ ] Brisanje kluba odstrani vse njegove podatke; uporabnik pride na uvajanje.
 - [ ] pgTAP: trener ali starš ne more spremeniti ali izbrisati kluba.
 
----
-
-## Profil in račun
-
 ### PRO-1 – Moj profil: ime, telefon, geslo
 
 **Kaj in zakaj.** Uporabnik popravi ime in telefon (vidita ju trener in vodstvo) in spremeni geslo.
@@ -639,32 +739,11 @@ izbrisati klub z vsemi podatki.
 - [ ] Novo ime je takoj vidno v pozdravu, avatarju in na seznamih; novo geslo deluje ob naslednji prijavi.
 - [ ] pgTAP: uporabnik ne more urediti tujega profila.
 
-### PRO-2 – Brisanje uporabniškega računa
-
-**Kaj in zakaj.** Zahteva GDPR in pogoj za Google Play; na seznamu »Pred javno objavo« je to odprto.
-
-**Naloge.**
-
-- Edge Function `supabase/functions/delete-account/`: preveri JWT klicatelja, nato z `auth.admin.deleteUser`
-  (`service_role` samo na strežniku) izbriše uporabnika. Ostalo se izbriše prek `on delete cascade`.
-- Zadnji admin kluba: baza brisanje že zavrne (sprožilec iz `clanstvo_v_klubu`). Funkcija naj to preveri
-  vnaprej in vrne »Najprej predajte vodenje kluba ali izbrišite klub.«
-- Gumb »Izbriši račun« (potrditev z vpisom `IZBRIŠI`: `useConfirm` z `requireText`), nato odjava.
-- Namestitev funkcije v `objava.md`; posodobi seznam »Pred javno objavo«.
-
-**Gradniki.** `useConfirm` z `requireText: 'IZBRIŠI'`, `errorMessage`.
-
-**Odvisnosti.** INF-2 za namestitev v oblak (vodja projekta). **Obseg.** Srednji.
-
-**Sprejemna merila.**
-
-- [ ] Starš izbriše račun: ni več profila, članstva, povezav z otroki; igralci ostanejo.
-- [ ] Zadnji admin dobi jasno sporočilo; `service_role` je samo v skrivnostih funkcije.
-- [ ] Preizkus lokalno (`supabase functions serve`) in v oblaku je opisan v PR.
-
 ---
 
-## Pravno
+## #11 Pravno
+
+**Issue #11** · lastnik: **oseba 1** · 2 točki
 
 ### PRA-1 – Politika zasebnosti, pogoji, privolitve
 
@@ -676,7 +755,7 @@ ekipa; ni pravni nasvet.
 
 - Javni strani `src/app/zasebnost.tsx` in `src/app/pogoji.tsx`, dostopni brez prijave (preveri preusmeritve
   v `src/app/index.tsx` in postavitvah). Vsebina: upravljavec (klub) in obdelovalci (mi, Supabase EU –
-  Frankfurt, Vercel, ponudnik SMTP, Expo push), podatki in namen, hramba, pravice po GDPR, brisanje računa,
+  Frankfurt, Vercel, Expo push), podatki in namen, hramba, pravice po GDPR, brisanje računa,
   kontakt.
 - Povezave na prijavi, registraciji in v »Več«.
 - Nova migracija: `profiles.terms_accepted_at` (nastavi ga `handle_new_user` iz `raw_user_meta_data`, ker ob
@@ -687,7 +766,7 @@ ekipa; ni pravni nasvet.
 
 **Gradniki.** `CheckboxField` (soglasje ob registraciji, privolitev staršev pri novem igralcu).
 
-**Odvisnosti.** Nobenih (besedilo dopolni, ko so znani ponudniki iz INF-3 in OBV-3). **Obseg.** Srednji.
+**Odvisnosti.** Nobenih (seznam obdelovalcev dopolni, ko je znano, ali OBV-3 uporablja Expo push). **Obseg.** Srednji.
 
 **Sprejemna merila.**
 
@@ -697,115 +776,46 @@ ekipa; ni pravni nasvet.
 
 ---
 
-## Nadzorna plošča
-
-### DOM-1 – Nadzorna plošča za vodstvo kluba
-
-**Kaj in zakaj.** Admin po prijavi na enem mestu vidi stanje kluba.
-
-**Naloge.**
-
-- `src/app/admin/index.tsx` (pozdrav ostane): število ekip in igralcev, igralci brez ekipe; naslednjih
-  5 dogodkov; odprti računi (število, vsota, zapadli); prisotnost zadnjih 30 dni po ekipah.
-- API iz KOL-1, RAC-1, PRI-2; štetja z `select('id', { count: 'exact', head: true })`.
-
-**Gradniki.** `StatGrid` + `StatTile` (s `progress` za prisotnost), `formatEur`, `formatDayHeading`, `formatTime`, `invoiceBadge`.
-
-**Vloge.** Admin. **Odvisnosti.** KOL-1, RAC-1, PRI-2. **Obseg.** Srednji.
-
-**Sprejemna merila.**
-
-- [ ] Na seedu so številke pravilne (2 ekipi, 15 igralcev, 3 računi …); nov klub pokaže prazna stanja.
-- [ ] Kartice v mreži na širokem zaslonu, ena pod drugo na telefonu.
-
----
-
-## Kakovost in varnost
-
-### KAK-1 – Testi pravic (pgTAP) za jedro in RPC
-
-**Kaj in zakaj.** Obstajata testa `rls_stars.test.sql` in `clanstvo.test.sql`. Jedro in RPC morajo biti
-pokriti, da moduli ne pokvarijo obstoječih pravil.
-
-**Naloge** (novi testi v `supabase/tests/database/`, po vzoru obstoječih – lastni podatki, `rollback`):
-
-- RLS vklopljen na vseh tabelah `public`; `anon` nima pravic na tabelah.
-- Trener ne vidi tuje ekipe in igralcev; ne more vstaviti igralca v tujo ekipo ali ga premakniti tja.
-- Starš ne more urejati igralca ali ekipe; ne vidi drugih staršev (`profiles`).
-- Admin kluba A ne vidi ničesar iz kluba B.
-- `club_join_codes`: trener samo kodo za starše, starš nobene.
-- RPC: `join_club` (napačna koda, že član), `link_guardian` (ni član, ni pravic), `regenerate_join_code`
-  (trener → `42501`), `create_club` (ustvarjalec admin, obe kodi).
-
-**Odvisnosti.** Nobenih. **Obseg.** Srednji.
-
-**Sprejemna merila.**
-
-- [ ] Testi gredo skozi lokalno in v CI.
-- [ ] Vsaj en test je preverjen z namerno pokvarjeno politiko (opisano v PR).
-- [ ] `README.md` (Testi) našteje testne datoteke.
-
-### KAK-2 – Varnostni pregled pred objavo
-
-**Kaj in zakaj.** Zadnja kontrola, ko so vsi moduli združeni, pred OBJ-1.
-
-**Naloge.**
-
-- Supabase → Advisors: Security Advisor brez opozoril; Performance Advisor (indeksi na tujih ključih).
-- Pregled politik in funkcij iz migracij modulov: komentarji, `security definer` z `set search_path = ''`,
-  RPC odvzeti `public` in `anon`.
-- `service_role` ni v repozitoriju (tudi v zgodovini), na Vercelu ne v EAS – samo v skrivnostih funkcij.
-- Nastavitve Auth (potrjevanje e-pošte, dolžina gesla, omejitve).
-- Vsak modul ima vsaj en pgTAP test za tujo vlogo. Popravki z novo migracijo.
-
-**Odvisnosti.** Vsi moduli združeni. **Obseg.** Majhen.
-
-**Sprejemna merila.**
-
-- [ ] Security Advisor brez opozoril (ali utemeljitev).
-- [ ] Seznam pregledanih politik in testov v opisu PR; najdene napake popravljene z migracijo in testom.
-
----
-
 ## Vrstni red
 
 Kritična pot: **KOL-1 → (UDE, PRI-1, KOL-2) → DOM-1 → KAK-2 → OBJ-1**. KOL-1 naj bo združen
 čim prej – nanj čaka največ nalog.
 
-| Faza              | Naloge (v isti fazi tečejo vzporedno)                                                             |
-| ----------------- | ------------------------------------------------------------------------------------------------- |
-| **0 – takoj**     | KOL-1 (prednost), INF-1, KAK-1, OBV-1, NAP-1, KLU-1, KLU-2, PRO-1, PRI-2; vodja: INF-4 (INF-2 ✅) |
-| **1**             | RAC-1, NAP-2, OBV-2 (po OBV-1), PRA-1; vodja: INF-3                                               |
-| **2 – po KOL-1**  | KOL-2, KOL-3, UDE-1, UDE-2, PRI-1, RAC-2, RAC-3 (po KLU-2), PRO-2 (po INF-2)                      |
-| **3**             | OBV-3 (po OBV-2 in APK iz INF-4), DOM-1 (po KOL-1, RAC-1, PRI-2)                                  |
-| **4 – zaključek** | KAK-2, nato OBJ-1                                                                                 |
+| Faza              | Naloge (v isti fazi tečejo vzporedno)                                                            |
+| ----------------- | ------------------------------------------------------------------------------------------------ |
+| **0 – takoj**     | KOL-1 (prednost), INF-1, KAK-1, OBV-1, NAP-1, KLU-1, KLU-2, PRO-1, PRI-2; Anel: INF-4 (INF-2 ✅) |
+| **1**             | RAC-1, NAP-2, OBV-2 (po OBV-1), PRA-1, PRO-2                                                     |
+| **2 – po KOL-1**  | KOL-2, KOL-3, UDE-1, UDE-2, PRI-1, RAC-2, RAC-3 (po KLU-2)                                       |
+| **3**             | OBV-3 (po OBV-2 in APK iz INF-4), DOM-1 (po KOL-1, RAC-1, PRI-2)                                 |
+| **4 – zaključek** | KAK-2, nato OBJ-1 (Anel)                                                                         |
 
 Pri vzporednem delu:
 
 - **Migracije** imajo KLU-2, PRA-1 in morda UDE-1, OBV-3. Kdor združuje drugi, preveri, da je njegova
-  migracija zadnja ([CONTRIBUTING.md](../CONTRIBUTING.md)); vodja projekta jih pošlje v oblak.
+  migracija zadnja ([CONTRIBUTING.md](../CONTRIBUTING.md)); Anel jih pošlje v oblak.
 - **Skupne datoteke**: `src/features/events/` (KOL-1 ustvari, UDE-1, UDE-2, PRI-1 dodajo razdelke),
   `PlayerScreen.tsx` (PRI-2, PRA-1), `MoreScreen.tsx` (KLU-1, KLU-2, PRO-1, PRO-2, PRA-1),
   `AppShell.tsx` (OBV-1). Spremembe naj bodo majhne, PR-ji kratki.
 
 ## Razdelitev med 5 ljudi
 
-Vodja projekta (Anel) naredi INF-2 (✅ narejeno), INF-3 in INF-4, je skrbnik baze
-(`npx supabase db push --remote`) in pregleduje PR-je z migracijami.
-Ostalo je razdeljeno med pet članov: skupaj 42 točk, 8–9 na osebo, vsak s svojim področjem.
+Vsak issue ima enega lastnika. Skupaj 40 točk, 7–9 na osebo. Anel naredi INF-2 (✅), INF-4 in OBJ-1, je
+skrbnik baze (`npx supabase db push --remote`) in pregleduje PR-je z migracijami; INF-3 ne izvajamo.
 
-| Oseba | Področje                                   | Naloge                                   | Točke |
-| ----- | ------------------------------------------ | ---------------------------------------- | ----- |
-| **1** | Koledar, nadzorna plošča, varnost          | KOL-1, KOL-2, KOL-3, DOM-1, KAK-2        | 8     |
-| **2** | Udeležba, prisotnost, testi pravic         | KAK-1, UDE-1, UDE-2, PRI-1, PRI-2        | 8     |
-| **3** | Obvestila in profil                        | OBV-1, OBV-2, OBV-3, PRO-1               | 8     |
-| **4** | Napredek, računi, nastavitve kluba         | KLU-2, NAP-1, NAP-2, RAC-1, RAC-2, RAC-3 | 9     |
-| **5** | CI, člani, brisanje računa, pravno, objava | INF-1, KLU-1, PRO-2, PRA-1, OBJ-1        | 9     |
+| Oseba | Issueji                                                    | Naloge                                   | Točke |
+| ----- | ---------------------------------------------------------- | ---------------------------------------- | ----- |
+| **1** | #1 Koledar in dogodki, #7 Nadzorna plošča, #11 Pravno      | KOL-1, KOL-2, KOL-3, DOM-1, PRA-1        | 9     |
+| **2** | #2 Potrjevanje udeležbe, #3 Prisotnost, #9 Brisanje računa | UDE-1, UDE-2, PRI-1, PRI-2, PRO-2        | 8     |
+| **3** | #4 Obvestila                                               | OBV-1, OBV-2, OBV-3                      | 7     |
+| **4** | #5 Napredek igralcev, #6 Računi in plačila                 | NAP-1, NAP-2, RAC-1, RAC-2, RAC-3        | 8     |
+| **5** | #8 Testi in CI, #10 Upravljanje kluba in profil            | INF-1, KAK-1, KAK-2, KLU-1, KLU-2, PRO-1 | 8     |
 
-- **Oseba 1** nosi kritično pot: najprej KOL-1 (skupni gradniki so že narejeni).
-- **Oseba 2** medtem naredi KAK-1 in PRI-2 (ne potrebujeta koledarja), nato udeležbo in prisotnost.
-- **Oseba 3** ima potisna obvestila; z vodjo se uskladi glede APK (INF-4).
-- **Oseba 4** ima vse z denarjem in vajami, vključno z IBAN-om v nastavitvah kluba.
-- **Oseba 5** najprej postavi CI (INF-1), da preverja PR-je vseh ostalih, in vodi končno objavo z vodjo projekta.
+- **Oseba 1** nosi kritično pot: **najprej KOL-1**. Ko je združen, naredi PRA-1 (neodvisna), nato KOL-2,
+  KOL-3 in na koncu DOM-1 (potrebuje še RAC-1 in PRI-2).
+- **Oseba 2** najprej naredi PRI-2 in PRO-2 (ne potrebujeta koledarja), po KOL-1 udeležbo in prisotnost.
+- **Oseba 3** ima OBV-3, največjo nalogo (potisna obvestila); za APK se uskladi z Anelom (INF-4).
+- **Oseba 4** začne z NAP-1 in RAC-1; RAC-3 čaka na IBAN iz KLU-2 (oseba 5).
+- **Oseba 5** najprej postavi CI (INF-1), da preverja PR-je vseh ostalih, nato KLU-2 (nanj čaka RAC-3),
+  KLU-1, PRO-1 in KAK-1; KAK-2 na koncu, ko so vsi moduli združeni, pred OBJ-1.
 
 Pregledi PR-jev se vrstijo (1 → 2 → 3 → 4 → 5 → 1), da vsak spozna tudi kodo drugih.

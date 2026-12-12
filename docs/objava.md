@@ -5,13 +5,13 @@ Postopek je enkraten; kasneje se ob vsakem pushu na `main` objavi samodejno.
 
 ## Produkcija
 
-| Kaj                        | Vrednost                                                                                   |
-| -------------------------- | ------------------------------------------------------------------------------------------ |
-| Spletna stran              | [https://klubko-si.vercel.app](https://klubko-si.vercel.app)                               |
-| Projekt Supabase (ref)     | `hebmynjbbrasybcsowdb` – Central EU (Frankfurt)                                            |
-| `EXPO_PUBLIC_SUPABASE_URL` | `https://hebmynjbbrasybcsowdb.supabase.co`                                                 |
-| Skrbnik baze               | **Anel** – po vsakem združenem PR-ju z migracijo izvede `npx supabase db push --remote`    |
-| Potrjevanje e-pošte        | zaenkrat **izklopljeno** (ni lastnega SMTP, glej [korak 4](#4-nastavitve-auth-v-supabase)) |
+| Kaj                        | Vrednost                                                                                           |
+| -------------------------- | -------------------------------------------------------------------------------------------------- |
+| Spletna stran              | [https://klubko-si.vercel.app](https://klubko-si.vercel.app)                                       |
+| Projekt Supabase (ref)     | `hebmynjbbrasybcsowdb` – Central EU (Frankfurt)                                                    |
+| `EXPO_PUBLIC_SUPABASE_URL` | `https://hebmynjbbrasybcsowdb.supabase.co`                                                         |
+| Skrbnik baze               | **Anel** – po vsakem združenem PR-ju z migracijo izvede `npx supabase db push --remote`            |
+| Potrjevanje e-pošte        | **izklopljeno** – registracija deluje brez e-pošte (glej [korak 4](#4-nastavitve-auth-v-supabase)) |
 
 Ref projekta, URL in javni ključ niso skrivnosti (vidni so v vsaki zgrajeni strani). **Gesla baze in
 ključa `service_role` ne zapisuj nikamor** – ne v repozitorij, ne na Vercel, ne v klepet; hrani ju samo
@@ -107,10 +107,9 @@ Lokalno gradnjo preizkusiš z `npm run build:web` – vanjo se vgradijo vrednost
 
 **Authentication → Sign In / Providers → Email:**
 
-- **Confirm email:** zaenkrat **izklopljeno**. Vgrajeni e-poštni strežnik Supabase pošilja samo članom
-  ekipe v Supabase in le nekaj sporočil na uro, zato se drugi ne bi mogli registrirati. Uporabnik je po
-  registraciji takoj prijavljen. Ko bo nastavljen lastni SMTP (INF-3, seznam
-  [Pred javno objavo](#pred-javno-objavo)), potrjevanje **vklopi**.
+- **Confirm email:** **izklopljeno**. Registracija deluje brez potrditvene e-pošte – uporabnik je po
+  registraciji takoj prijavljen. Vgrajeni e-poštni strežnik Supabase pošilja samo članom ekipe v Supabase
+  in le nekaj sporočil na uro, zato bi potrjevanje drugim onemogočilo registracijo.
 - **Minimum password length:** 8 (enako kot preverja aplikacija).
 
 E-poštne predloge (**Authentication → Emails**) prevedi v slovenščino; povezava v njih naj ostane
@@ -118,26 +117,21 @@ E-poštne predloge (**Authentication → Emails**) prevedi v slovenščino; pove
 
 ## 5. Preverjanje po objavi
 
-1. Odpri `https://klubko-si.vercel.app` in registriraj nov račun (dokler je potrjevanje e-pošte
-   izklopljeno, si takoj prijavljen; ko ga vklopimo, račun potrdi prek povezave v e-pošti).
-2. Ustvari klub (postaneš admin), v **Več** prepiši kodo za trenerje.
+1. Odpri `https://klubko-si.vercel.app` in registriraj nov račun (potrditve e-pošte ni, takoj si prijavljen).
+2. Ustvari klub (postaneš član vodstva kluba), v **Več** prepiši kodo za trenerje.
 3. V drugem brskalniku (ali zasebnem oknu) registriraj drug račun in se pridruži s kodo.
 4. Preveri, da vsak vidi samo svoje; osveži stran na globoki povezavi (npr. `/admin/teams`) – ne sme biti 404.
 5. Pozabljeno geslo: povezava iz e-pošte mora odpreti zaslon za novo geslo na `klubko-si.vercel.app`
-   (brez lastnega SMTP pride e-pošta samo na naslove članov ekipe v Supabase).
+   (vgrajeni e-poštni strežnik Supabase pošilja samo na naslove članov ekipe v Supabase).
 
 ## Pred javno objavo
 
 Zgornji koraki zadoščajo za preizkus v ekipi. Preden aplikacijo uporabljajo pravi klubi, starši in otroci,
 mora biti izpolnjeno vse spodaj.
 
-- [ ] **Lastni SMTP.** Vgrajeni e-poštni strežnik Supabase je samo za preizkus: pošlje le nekaj sporočil na
-      uro in samo na naslove članov ekipe v Supabase. V **Authentication → Emails → SMTP Settings** nastavi
-      ponudnika (npr. Resend, Postmark, Brevo) z lastno domeno pošiljatelja (SPF, DKIM). Nato vklopi
-      **Confirm email** (zdaj je izklopljen, glej korak 4).
 - [ ] **Politika zasebnosti.** Javna stran, ki pove, katere podatke zbiramo (imena, e-pošta, telefon,
       podatki o otrocih, prisotnost, rezultati, računi), zakaj, kako dolgo jih hranimo, kdo jih obdeluje
-      (Supabase, Vercel, ponudnik SMTP) in kako uporabnik uveljavlja pravice po GDPR. Povezava na
+      (Supabase, Vercel) in kako uporabnik uveljavlja pravice po GDPR. Povezava na
       registraciji in v »Več«.
 - [ ] **Privolitev staršev.** Aplikacija hrani podatke o mladoletnih. Klub mora imeti pravno podlago
       (praviloma privolitev staršev) za vnos otrokovih podatkov; ob registraciji starša in ob dodajanju
@@ -155,3 +149,8 @@ mora biti izpolnjeno vse spodaj.
 - [ ] **Varnostne kopije.** Brezplačni paket Supabase nima obnovitve na točko v času in projekt po
       tednu neaktivnosti zaustavi – za prave uporabnike plačljiv paket ali vsaj redni `pg_dump`.
 - [ ] **Lastna domena** (neobvezno) – nastavi jo v Vercel in dodaj v Site URL / Redirect URLs.
+
+> **Opomba – lastni SMTP.** Potreben je samo, če bi aplikacijo uporabljali pravi klubi: vgrajeni e-poštni
+> strežnik Supabase pošlje le nekaj sporočil na uro in samo članom ekipe v Supabase. Takrat bi v
+> **Authentication → Emails → SMTP Settings** nastavili ponudnika z lastno domeno pošiljatelja in vklopili
+> **Confirm email**. Za predajo projekta tega ne potrebujemo.
