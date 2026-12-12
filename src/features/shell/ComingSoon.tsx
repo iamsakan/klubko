@@ -7,15 +7,28 @@ export function ComingSoon({
   subtitle,
   icon,
   message,
+  actionLabel,
+  actionIcon,
+  onAction,
 }: {
   title: string;
   subtitle?: string;
   icon: IconName;
   message: string;
+  actionLabel?: string; // neobvezen gumb, npr. na naslednji zaslon modula
+  actionIcon?: IconName;
+  onAction?: () => void;
 }) {
   return (
     <Screen title={title} subtitle={subtitle}>
-      <EmptyState icon={icon} title="Še v izdelavi" message={message} />
+      <EmptyState
+        icon={icon}
+        title="Še v izdelavi"
+        message={message}
+        actionLabel={actionLabel}
+        actionIcon={actionIcon}
+        onAction={onAction}
+      />
     </Screen>
   );
 }

@@ -3,7 +3,6 @@ import { Fragment } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useAuth } from '@/features/auth/AuthProvider';
-import { confirm } from '@/lib/confirm';
 import { ageLabel, formatDate } from '@/lib/dates';
 import { errorMessage } from '@/lib/errors';
 import {
@@ -21,6 +20,7 @@ import {
   SectionTitle,
   spacing,
   Text,
+  useConfirm,
 } from '@/ui';
 
 import { PlayerRow } from '../components';
@@ -35,6 +35,7 @@ export function TeamScreen() {
   const team = useTeam(teamId);
   const players = usePlayers(teamId);
   const remove = useDeleteTeam();
+  const { confirm, dialog } = useConfirm(); // pogovorno okno za potrditev brisanja
 
   if (team.isPending) {
     return (
@@ -67,10 +68,10 @@ export function TeamScreen() {
   const count = players.data?.length ?? 0;
 
   const onDelete = async () => {
-    const ok = await confirm(
-      `Izbrišem ekipo ${data.name}?`,
-      'Igralci ostanejo v klubu, a brez ekipe. Izbrišejo se tudi vsi dogodki ekipe.',
-    );
+    const ok = await confirm({
+      title: `Izbrišem ekipo ${data.name}?`,
+      message: 'Igralci ostanejo v klubu, a brez ekipe. Izbrišejo se tudi vsi dogodki ekipe.',
+    });
     if (ok) remove.mutate(data.id, { onSuccess: () => router.dismissTo(base) });
   };
 
@@ -78,6 +79,7 @@ export function TeamScreen() {
     <Screen>
       {/* naslov v glavi zaslona (zgoraj, ob puščici "Nazaj") */}
       <Stack.Screen options={{ title: data.name }} />
+      {dialog}
 
       <Card hero>
         <View style={styles.heroRow}>

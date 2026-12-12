@@ -65,6 +65,7 @@ export const colors = {
   onHero: '#EEF4EF',
   heroMuted: palette.pine300,
   skeleton: palette.pine800, // pravokotniki med nalaganjem
+  overlay: 'rgba(0, 0, 0, 0.65)', // zatemnitev za pogovornim oknom
 };
 
 // Razmiki (padding, margin, gap) v točkah.
@@ -84,6 +85,7 @@ export const radii = {
   sm: 8,
   md: 12, // gumbi, polja
   lg: 16, // kartice
+  xl: 22, // pogovorna okna
   pill: 999, // popolnoma okroglo
 };
 

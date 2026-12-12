@@ -3,7 +3,6 @@ import { Fragment } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useAuth } from '@/features/auth/AuthProvider';
-import { confirm } from '@/lib/confirm';
 import { ageLabel, formatDate } from '@/lib/dates';
 import { errorMessage } from '@/lib/errors';
 import {
@@ -22,6 +21,7 @@ import {
   SectionTitle,
   spacing,
   Text,
+  useConfirm,
 } from '@/ui';
 
 import { playerName } from '../api';
@@ -38,6 +38,7 @@ export function PlayerScreen() {
   const player = usePlayer(playerId);
   const unlink = useUnlinkGuardian(playerId);
   const remove = useDeletePlayer();
+  const { confirm, dialog } = useConfirm(); // pogovorno okno za potrditev
 
   if (player.isPending) {
     return (
@@ -68,24 +69,28 @@ export function PlayerScreen() {
 
   const data = player.data;
   const name = playerName(data);
+  // starš ima profil otroka v zavihku Otroci, admin in trener v zavihku Ekipe
+  const progressHref =
+    role === 'stars' ? `/stars/children/${data.id}/progress` : `/${role}/teams/player/${data.id}/progress`;
 
   const onUnlink = async (userId: string, guardianName: string) => {
     if (
-      await confirm(
-        `Prekinem povezavo s staršem ${guardianName}?`,
-        `Starš ne bo več videl igralca ${name}.`,
-        'Prekini',
-      )
+      await confirm({
+        title: `Prekinem povezavo s staršem ${guardianName}?`,
+        message: `Starš ne bo več videl igralca ${name}.`,
+        confirmLabel: 'Prekini',
+      })
     ) {
       unlink.mutate(userId);
     }
   };
   const onDelete = async () => {
     if (
-      await confirm(
-        `Izbrišem igralca ${name}?`,
-        'Izbrišejo se tudi njegova prisotnost, potrditve udeležbe, rezultati in računi. Tega ni mogoče razveljaviti.',
-      )
+      await confirm({
+        title: `Izbrišem igralca ${name}?`,
+        message:
+          'Izbrišejo se tudi njegova prisotnost, potrditve udeležbe, rezultati in računi. Tega ni mogoče razveljaviti.',
+      })
     ) {
       remove.mutate(data.id, {
         // nazaj na igralčevo ekipo (ali na seznam ekip, če ni bil v nobeni)
@@ -97,6 +102,7 @@ export function PlayerScreen() {
   return (
     <Screen>
       <Stack.Screen options={{ title: name }} />
+      {dialog}
 
       <Card hero>
         <View style={styles.heroRow}>
@@ -136,8 +142,16 @@ export function PlayerScreen() {
         <ListItem icon="people-outline" title={data.team?.name ?? 'Brez ekipe'} subtitle="Ekipa" />
       </Card>
 
-      {/* TODO (modul Napredek igralcev): rezultati vaj in testov igralca (tabeli exercises, exercise_results)
-          z grafom napredka; trener vpisuje rezultate, starš jih vidi za svojega otroka. */}
+      {/* Napredek: zaslon progress.tsx v mapi igralca (pripravi ga modul Napredek igralcev) */}
+      <SectionTitle title="Napredek" />
+      <Card padded={false}>
+        <ListItem
+          icon="trending-up-outline"
+          title="Rezultati vaj in testov"
+          subtitle={isStaff ? 'Ogled in vpis rezultatov' : 'Napredek vašega otroka'}
+          onPress={() => router.push(progressHref)}
+        />
+      </Card>
 
       {isStaff ? (
         <>

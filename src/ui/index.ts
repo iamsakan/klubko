@@ -4,6 +4,7 @@ export { Badge, type BadgeTone } from './Badge';
 export { Button, IconButton } from './Button';
 export { Card } from './Card';
 export { ChipGroup, type ChipOption } from './ChipGroup';
+export { ConfirmDialog, useConfirm, type ConfirmOptions } from './ConfirmDialog';
 export { EmptyState, ErrorState } from './EmptyState';
 export { Icon, type IconName } from './Icon';
 export { Divider, ListItem, SectionTitle } from './ListItem';
