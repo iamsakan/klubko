@@ -12,17 +12,24 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenHeader, type ScreenHeaderProps } from './ScreenHeader';
 import { colors, CONTENT_MAX_WIDTH, spacing, WIDE_BREAKPOINT } from './theme';
 
-// Ogrodje vsakega zaslona: peščeno ozadje, drsenje, robovi in omejena širina vsebine.
+// Ogrodje vsakega zaslona: temno ozadje, drsenje, robovi in omejena širina vsebine.
 // Naslov je neobvezen: <Screen title="Ekipe" subtitle="..." right={<Button ... />}>
+// Odmik od roba je na VSEH zaslonih enak (20 na telefonu, 32 na širokem zaslonu).
 export function Screen({
   children,
   title,
   subtitle,
   right,
-}: { children: ReactNode } & Partial<ScreenHeaderProps>) {
+  safeTop = false,
+}: {
+  children: ReactNode;
+  // true samo za zaslone, ki so čisto na vrhu (brez zgornje vrstice in brez glave z "Nazaj"),
+  // npr. /onboarding – takrat vsebino odmaknemo od zareze telefona
+  safeTop?: boolean;
+} & Partial<ScreenHeaderProps>) {
   const insets = useSafeAreaInsets(); // rob zaslona (zareza, domača vrstica na iPhonu)
   const wide = useWindowDimensions().width >= WIDE_BREAKPOINT;
-  const pad = wide ? spacing.xxxl : spacing.lg;
+  const pad = wide ? spacing.xxxl : spacing.xl;
 
   return (
     // na iOS dvigne vsebino, ko se odpre tipkovnica (da ne prekrije polja)
@@ -32,7 +39,11 @@ export function Screen({
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[
           styles.scroll,
-          { padding: pad, paddingTop: pad + insets.top, paddingBottom: pad + insets.bottom + spacing.xl },
+          {
+            padding: pad,
+            paddingTop: pad + (safeTop ? insets.top : 0),
+            paddingBottom: pad + insets.bottom + spacing.xl,
+          },
         ]}
       >
         <View style={styles.inner}>

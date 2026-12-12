@@ -4,7 +4,7 @@ import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 import { colors, MIN_TOUCH, radii, spacing } from './theme';
 
-// primary = glavno dejanje (zelen), secondary = drugotno (bel z obrobo),
+// primary = glavno dejanje (zelen), secondary = drugotno (temen z obrobo),
 // ghost = kot povezava (brez ozadja), danger = nevarno dejanje (rdeč, npr. brisanje)
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
 

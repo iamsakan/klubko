@@ -14,7 +14,7 @@ export interface CardProps {
   style?: StyleProp<ViewStyle>;
 }
 
-// Bela kartica z zaobljenimi robovi in rahlo senco.
+// Temna kartica z zaobljenimi robovi in tanko obrobo.
 export function Card({ children, onPress, accessibilityLabel, actions, padded = true, style }: CardProps) {
   const padding = padded ? spacing.lg : 0;
 

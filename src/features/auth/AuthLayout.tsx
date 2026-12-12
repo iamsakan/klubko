@@ -61,7 +61,12 @@ export function AuthLayout({
 
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
-          contentContainerStyle={[styles.formWrap, { paddingBottom: insets.bottom + spacing.xxl }]}
+          contentContainerStyle={[
+            styles.formWrap,
+            // na širokem zaslonu je obrazec navpično na sredini, na telefonu se začne takoj pod glavo
+            wide ? styles.formWrapWide : null,
+            { paddingBottom: insets.bottom + spacing.xxl },
+          ]}
           keyboardShouldPersistTaps="handled"
         >
           <View style={styles.form}>
@@ -118,7 +123,8 @@ const styles = StyleSheet.create({
     bottom: -120,
     opacity: 0.25,
   },
-  formWrap: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: spacing.xl },
+  formWrap: { flexGrow: 1, alignItems: 'center', padding: spacing.xl, paddingTop: spacing.xxl },
+  formWrapWide: { justifyContent: 'center' },
   form: { width: '100%', maxWidth: 420, gap: spacing.lg },
   titles: { gap: spacing.xs },
 });

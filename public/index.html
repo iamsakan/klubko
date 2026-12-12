@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="sl">
+  <head>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <!-- viewport-fit=cover: na telefonih z zarezo/domačo vrstico brskalnik sporoči "safe area",
+         da zgornja vrstica in spodnji zavihki niso prekriti -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#06140F" />
+    <title>Klubko</title>
+    <!-- Predloga strani za web (Expo jo uporabi pri `expo start` in `expo export`). -->
+    <style id="expo-reset">
+      /* temno ozadje že pred nalaganjem aplikacije (brez belega bliska) */
+      html,
+      body {
+        height: 100%;
+        background-color: #06140f;
+      }
+      /* stran se ne drsi; drsijo zasloni (ScrollView) */
+      body {
+        overflow: hidden;
+      }
+      /* aplikacija čez celo vidno višino; 100dvh = brez dela pod orodno vrstico mobilnega brskalnika */
+      #root {
+        display: flex;
+        height: 100%;
+        height: 100dvh;
+        flex: 1;
+      }
+      /* Okvir fokusa: ob kliku z miško ga ni, pri premikanju s tipko Tab pa je viden (limetin),
+         da uporabniki tipkovnice vedo, kje so. */
+      :focus:not(:focus-visible) {
+        outline: none !important;
+      }
+      :focus-visible {
+        outline: 2px solid #c8f04b;
+        outline-offset: 2px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <noscript>Za uporabo aplikacije Klubko omogočite JavaScript.</noscript>
+    <div id="root"></div>
+  </body>
+</html>

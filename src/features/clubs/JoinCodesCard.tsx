@@ -1,0 +1,85 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Fragment } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import type { ClubRole } from '@/features/auth/api';
+import { errorMessage } from '@/lib/errors';
+import { Button, Card, colors, Divider, ErrorState, Notice, SectionTitle, spacing, Text } from '@/ui';
+
+import { fetchJoinCodes, regenerateJoinCode } from './api';
+
+const CODE_LABELS: Partial<Record<ClubRole, string>> = {
+  trener: 'Koda za trenerje',
+  stars: 'Koda za starše',
+};
+
+// Kodi za pridružitev (samo za admina). Admin ju pošlje trenerjem in staršem,
+// ti jo vpišejo pri "Pridruži se s kodo". Z gumbom "Nova koda" stara koda preneha veljati
+// (npr. če je prišla v napačne roke).
+export function JoinCodesCard({ clubId }: { clubId: string }) {
+  const queryClient = useQueryClient();
+  const codes = useQuery({ queryKey: ['joinCodes', clubId], queryFn: () => fetchJoinCodes(clubId) });
+  const regenerate = useMutation({
+    mutationFn: (role: ClubRole) => regenerateJoinCode(clubId, role),
+    // po uspehu ponovno naložimo kodi, da se pokaže nova
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['joinCodes', clubId] }),
+  });
+
+  return (
+    <>
+      <SectionTitle title="Kode za pridružitev" />
+      {codes.isError ? (
+        <ErrorState onRetry={() => codes.refetch()} />
+      ) : (
+        <Card padded={false}>
+          {(codes.data ?? []).map((item, index) => (
+            <Fragment key={item.role}>
+              {index > 0 ? <Divider /> : null}
+              <View style={styles.row}>
+                <View style={styles.flex}>
+                  <Text variant="caption" color={colors.textMuted}>
+                    {CODE_LABELS[item.role]}
+                  </Text>
+                  {/* selectable = kodo lahko označimo in kopiramo */}
+                  <Text variant="heading" selectable style={styles.code}>
+                    {item.code}
+                  </Text>
+                </View>
+                {/* gumb je POLEG besedila, vrstica sama ni klikljiva */}
+                <Button
+                  label="Nova koda"
+                  size="sm"
+                  variant="secondary"
+                  icon="refresh"
+                  loading={regenerate.isPending && regenerate.variables === item.role}
+                  onPress={() => regenerate.mutate(item.role)}
+                />
+              </View>
+            </Fragment>
+          ))}
+          {codes.isPending ? (
+            <View style={styles.row}>
+              <Text color={colors.textMuted}>Nalagam …</Text>
+            </View>
+          ) : null}
+        </Card>
+      )}
+      {regenerate.isError ? <Notice tone="danger" text={errorMessage(regenerate.error)} /> : null}
+      <Text variant="caption" color={colors.textSubtle}>
+        Kodo pošljite trenerjem oziroma staršem. Ko ustvarite novo kodo, stara takoj preneha veljati.
+      </Text>
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+  },
+  code: { letterSpacing: 1 },
+});

@@ -1,4 +1,5 @@
 // Vsi UI gradniki na enem mestu: import { Button, Card, colors } from '@/ui';
+export { Avatar } from './Avatar';
 export { Button, IconButton } from './Button';
 export { Card } from './Card';
 export { EmptyState, ErrorState } from './EmptyState';
