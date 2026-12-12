@@ -104,6 +104,13 @@ export type Database = {
             referencedRelation: 'clubs';
             referencedColumns: ['id'];
           },
+          {
+            foreignKeyName: 'club_members_profile_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
         ];
       };
       clubs: {
@@ -448,6 +455,13 @@ export type Database = {
             referencedRelation: 'players';
             referencedColumns: ['id'];
           },
+          {
+            foreignKeyName: 'player_guardians_profile_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
         ];
       };
       players: {
@@ -564,6 +578,13 @@ export type Database = {
           user_id?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: 'team_coaches_profile_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'team_coaches_team_id_fkey';
             columns: ['team_id'];

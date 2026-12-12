@@ -1,7 +1,12 @@
 // Zod sheme za obrazce prijave. Sporočila so v slovenščini in se prikažejo pod poljem.
 import { z } from 'zod';
 
-const email = z.string().trim().min(1, 'Obvezno polje').pipe(z.email('Vnesite veljaven e-poštni naslov'));
+// e-poštni naslov (uporablja se tudi drugje, npr. povezava starša z igralcem)
+export const email = z
+  .string()
+  .trim()
+  .min(1, 'Obvezno polje')
+  .pipe(z.email('Vnesite veljaven e-poštni naslov'));
 
 // Enaka pravila kot v referenci: vsaj 8 znakov, vsaj ena črka in ena številka.
 const newPassword = z

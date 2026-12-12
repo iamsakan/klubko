@@ -1,7 +1,9 @@
 // Vsi UI gradniki na enem mestu: import { Button, Card, colors } from '@/ui';
 export { Avatar } from './Avatar';
+export { Badge, type BadgeTone } from './Badge';
 export { Button, IconButton } from './Button';
 export { Card } from './Card';
+export { ChipGroup, type ChipOption } from './ChipGroup';
 export { EmptyState, ErrorState } from './EmptyState';
 export { Icon, type IconName } from './Icon';
 export { Divider, ListItem, SectionTitle } from './ListItem';
