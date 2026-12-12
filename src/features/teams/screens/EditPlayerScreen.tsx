@@ -6,14 +6,14 @@ import { EmptyState, ErrorState, Loading, Screen } from '@/ui';
 
 import { playerName } from '../api';
 import { PlayerForm } from '../components';
-import { usePlayer, useTeams, useUpdatePlayer } from '../hooks';
+import { usePlayer, useTeamOptions, useUpdatePlayer } from '../hooks';
 
 // Urejanje igralca (admin in trener igralčeve ekipe). Trener ga lahko premakne samo v svojo ekipo.
 export function EditPlayerScreen() {
   const { playerId } = useLocalSearchParams<{ playerId: string }>();
   const { role } = useAuth();
   const player = usePlayer(playerId);
-  const teams = useTeams();
+  const teams = useTeamOptions();
   const update = useUpdatePlayer(playerId);
 
   if (player.isPending || teams.isPending) {
@@ -46,7 +46,7 @@ export function EditPlayerScreen() {
     <Screen title="Uredi igralca" subtitle={playerName(player.data)}>
       <PlayerForm
         player={player.data}
-        teamOptions={(teams.data ?? []).map((t) => ({ value: t.id, label: t.name }))}
+        teamOptions={teams.data ?? []}
         allowNoTeam={role === 'admin'}
         submitLabel="Shrani"
         submitting={update.isPending}

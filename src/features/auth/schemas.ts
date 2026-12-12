@@ -8,7 +8,7 @@ export const email = z
   .min(1, 'Obvezno polje')
   .pipe(z.email('Vnesite veljaven e-poštni naslov'));
 
-// Enaka pravila kot v referenci: vsaj 8 znakov, vsaj ena črka in ena številka.
+// Pravila za novo geslo: vsaj 8 znakov, vsaj ena črka in ena številka.
 const newPassword = z
   .string()
   .min(8, 'Geslo mora imeti vsaj 8 znakov')

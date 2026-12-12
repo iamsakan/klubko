@@ -33,6 +33,8 @@ export interface ButtonProps {
   icon?: IconName;
   loading?: boolean; // med shranjevanjem: vrtavka namesto ikone, gumb onemogočen
   disabled?: boolean;
+  // kaj prebere bralnik zaslona, če napis sam ni dovolj jasen (npr. "Kopiraj kodo za starše")
+  accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -44,6 +46,7 @@ export function Button({
   icon,
   loading = false,
   disabled = false,
+  accessibilityLabel,
   style,
 }: ButtonProps) {
   const c = variantColors[variant];
@@ -52,7 +55,7 @@ export function Button({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: isDisabled, busy: loading }}
       disabled={isDisabled}
       onPress={onPress}

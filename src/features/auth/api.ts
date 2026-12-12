@@ -5,11 +5,10 @@
 import * as Linking from 'expo-linking';
 import { Platform } from 'react-native';
 
-import type { Database } from '@/lib/database.types';
 import { supabase } from '@/lib/supabase';
 
-// 'admin' | 'trener' | 'stars' – tip pride iz generiranih tipov baze
-export type ClubRole = Database['public']['Enums']['club_role'];
+// 'admin' | 'trener' | 'stars' – tip in imena vlog so v src/lib/roles.ts
+export type { ClubRole } from '@/lib/roles';
 
 // Profil prijavljenega uporabnika (ime, e-pošta, telefon).
 export async function fetchProfile(userId: string) {

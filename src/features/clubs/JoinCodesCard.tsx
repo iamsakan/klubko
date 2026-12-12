@@ -4,7 +4,18 @@ import { StyleSheet, View } from 'react-native';
 
 import type { ClubRole } from '@/features/auth/api';
 import { errorMessage } from '@/lib/errors';
-import { Button, Card, colors, Divider, ErrorState, Notice, SectionTitle, spacing, Text } from '@/ui';
+import {
+  Button,
+  Card,
+  colors,
+  CopyButton,
+  Divider,
+  ErrorState,
+  Notice,
+  SectionTitle,
+  spacing,
+  Text,
+} from '@/ui';
 
 import { fetchJoinCodes, regenerateJoinCode } from './api';
 
@@ -45,17 +56,23 @@ export function JoinCodesCard({ clubId, canRegenerate }: { clubId: string; canRe
                     {item.code}
                   </Text>
                 </View>
-                {/* gumb je POLEG besedila, vrstica sama ni klikljiva */}
-                {canRegenerate ? (
-                  <Button
-                    label="Nova koda"
-                    size="sm"
-                    variant="secondary"
-                    icon="refresh"
-                    loading={regenerate.isPending && regenerate.variables === item.role}
-                    onPress={() => regenerate.mutate(item.role)}
+                {/* gumba sta POLEG besedila, vrstica sama ni klikljiva */}
+                <View style={styles.actions}>
+                  <CopyButton
+                    value={item.code}
+                    what={item.role === 'trener' ? 'kodo za trenerje' : 'kodo za starše'}
                   />
-                ) : null}
+                  {canRegenerate ? (
+                    <Button
+                      label="Nova koda"
+                      size="sm"
+                      variant="secondary"
+                      icon="refresh"
+                      loading={regenerate.isPending && regenerate.variables === item.role}
+                      onPress={() => regenerate.mutate(item.role)}
+                    />
+                  ) : null}
+                </View>
               </View>
             </Fragment>
           ))}
@@ -88,5 +105,6 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
   },
   codeBox: { flexGrow: 1 }, // brez krčenja: koda se nikoli ne prelomi sredi znakov
+  actions: { flexDirection: 'row', gap: spacing.sm },
   code: { letterSpacing: 1 },
 });

@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { formatDate } from '@/lib/dates';
 import { validate, type FieldErrors } from '@/lib/validation';
-import { Button, ChipGroup, Notice, spacing, TextField, type ChipOption } from '@/ui';
+import { Button, ChipGroup, DateField, Notice, spacing, TextField, type ChipOption } from '@/ui';
 
 import type { Player } from '../api';
 import { playerSchema, type PlayerInput, type PlayerValues } from '../schemas';
@@ -66,10 +66,9 @@ export function PlayerForm({
         onChangeText={(lastName) => setValues({ ...values, lastName })}
         error={errors.lastName}
       />
-      <TextField
+      <DateField
         label="Datum rojstva (neobvezno)"
         placeholder="npr. 12. 3. 2016"
-        icon="calendar-outline"
         value={values.birthDate}
         onChangeText={(birthDate) => setValues({ ...values, birthDate })}
         error={errors.birthDate}

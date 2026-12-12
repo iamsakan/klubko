@@ -5,13 +5,13 @@ import { errorMessage } from '@/lib/errors';
 import { Loading, Screen } from '@/ui';
 
 import { PlayerForm } from '../components';
-import { useCreatePlayer, useTeams } from '../hooks';
+import { useCreatePlayer, useTeamOptions } from '../hooks';
 
 // Nov igralec v ekipi (zaslon odpremo z ekipe, zato je ta ekipa že izbrana).
 export function AddPlayerScreen() {
   const { teamId } = useLocalSearchParams<{ teamId: string }>();
   const { role } = useAuth();
-  const teams = useTeams(); // trener dobi samo svoje ekipe (RLS), zato drugih niti ne more izbrati
+  const teams = useTeamOptions(); // trener dobi samo svoje ekipe (RLS), zato drugih niti ne more izbrati
   const create = useCreatePlayer();
 
   return (
@@ -20,7 +20,7 @@ export function AddPlayerScreen() {
         <Loading rows={3} />
       ) : (
         <PlayerForm
-          teamOptions={(teams.data ?? []).map((t) => ({ value: t.id, label: t.name }))}
+          teamOptions={teams.data ?? []}
           defaultTeamId={teamId}
           allowNoTeam={role === 'admin'}
           submitLabel="Dodaj igralca"

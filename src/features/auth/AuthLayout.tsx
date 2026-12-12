@@ -17,7 +17,7 @@ const POINTS = [
   'Pregled članarin na enem mestu',
 ];
 
-// Postavitev zaslonov za prijavo, registracijo in gesla (kot v referenci):
+// Postavitev zaslonov za prijavo, registracijo in gesla:
 // - širok zaslon (web): levo zelen panel z logotipom in prednostmi, desno obrazec
 // - telefon: zgoraj zelena glava z logotipom, spodaj obrazec
 export function AuthLayout({

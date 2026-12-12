@@ -10,6 +10,7 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 
 import { useAuth } from '@/features/auth/AuthProvider';
+import type { ChipOption } from '@/ui';
 
 import {
   createPlayer,
@@ -59,6 +60,18 @@ export function useTeams() {
     queryKey: teamsKeys.teams(club?.id),
     queryFn: () => fetchTeams(club!.id),
     enabled: !!club, // brez izbranega kluba ne poizvedujemo
+  });
+}
+
+// Ekipe kot možnosti za ChipGroup – izbira ekipe v obrazcih in filtrih vseh modulov
+// (trener dobi samo svoje ekipe – RLS). Isti predpomnilnik kot useTeams, le drugačna oblika.
+export function useTeamOptions() {
+  const { club } = useAuth();
+  return useQuery({
+    queryKey: teamsKeys.teams(club?.id),
+    queryFn: () => fetchTeams(club!.id),
+    enabled: !!club,
+    select: (teams): ChipOption[] => teams.map((team) => ({ value: team.id, label: team.name })),
   });
 }
 

@@ -40,7 +40,7 @@ export function RoleShell({ role, tabs }: { role: ClubRole; tabs: Tab[] }) {
   return <AppShell role={role} tabs={tabs} />;
 }
 
-// Ogrodje prijavljenega dela aplikacije (kot v referenci):
+// Ogrodje prijavljenega dela aplikacije:
 // - širok zaslon (web): stranski meni levo, vsebina desno
 // - ozek zaslon (telefon): zgoraj vrstica z logotipom, klubom in sličico, nato vsebina, spodaj zavihki
 // Tabs/TabList/TabTrigger/TabSlot so gradniki Expo Routerja za lasten videz zavihkov:

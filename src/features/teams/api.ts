@@ -6,13 +6,10 @@
 // Zapis select('..., team:teams(name)') pomeni: zraven vrni še podatke iz povezane tabele
 // (prek tujega ključa) in jih shrani pod imenom "team".
 
+import { isUuid } from '@/lib/ids';
 import { supabase } from '@/lib/supabase';
 
 import type { PlayerInput, TeamInput } from './schemas';
-
-// Ali je besedilo veljaven id (uuid)? Id pride iz URL-ja (npr. /admin/teams/<id>), kamor lahko
-// kdo vpiše karkoli – baza bi za neveljaven uuid vrnila napako namesto "ni najdeno".
-const isUuid = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
 
 // -------------------------------------------------------------------------------------
 // Ekipe
@@ -108,15 +105,21 @@ const PLAYER_FIELDS =
   'id, club_id, team_id, first_name, last_name, birth_date, jersey_number, team:teams(id, name, color)';
 
 // Igralci kluba, ki jih uporabnik sme videti; s teamId samo igralci te ekipe.
+// guardian_count = število povezanih staršev (admin in trener vidita vse povezave igralca – RLS).
 export async function fetchPlayers(clubId: string, teamId?: string) {
   if (teamId && !isUuid(teamId)) return [];
-  let query = supabase.from('players').select(PLAYER_FIELDS).eq('club_id', clubId);
+  let query = supabase
+    .from('players')
+    .select(`${PLAYER_FIELDS}, guardians:player_guardians(count)`)
+    .eq('club_id', clubId);
   if (teamId) query = query.eq('team_id', teamId);
   const { data, error } = await query.order('last_name').order('first_name');
   if (error) throw error;
-  return data;
+  // guardians(count) vrne [{ count: 2 }] – pretvorimo v preprosto število
+  return data.map(({ guardians, ...player }) => ({ ...player, guardian_count: guardians[0]?.count ?? 0 }));
 }
-export type Player = Awaited<ReturnType<typeof fetchPlayers>>[number];
+// Osnovni podatki igralca (brez števila staršev), skupni seznamu, otrokom starša in profilu
+export type Player = Omit<Awaited<ReturnType<typeof fetchPlayers>>[number], 'guardian_count'>;
 
 // Otroci prijavljenega starša. "!inner" = vrni samo igralce, ki IMAJO vrstico v player_guardians
 // s tem uporabnikom (brez !inner bi dobili vse igralce, le seznam staršev bi bil prazen).

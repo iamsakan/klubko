@@ -1,8 +1,7 @@
 // =====================================================================================
-// Klubko – tema (barve, razmiki, zaobljenosti, pisava)
-// Vrednosti so natanko prevzete iz referenčne aplikacije (klubko-ai, src/ui/tokens.ts).
-// Aplikacija ima ENO temo: TEMNO (barve iz `darkColors` reference) – temno zelena kot
-// trava ponoči, limetin poudarek. Svetle teme in preklapljanja ni.
+// Barve, razmiki, zaobljenosti in pisava aplikacije Klubko.
+// Aplikacija ima ENO temo: TEMNO – temno zelena kot trava ponoči, limetin poudarek.
+// Svetle teme in preklapljanja ni.
 //
 // Pravilo: v komponentah in zaslonih NE pišemo barv in številk "na roko" (npr. '#143327', 16),
 // ampak vedno colors.surface, spacing.lg ... Tako ostane aplikacija enotna.
@@ -89,7 +88,7 @@ export const radii = {
   pill: 999, // popolnoma okroglo
 };
 
-// Pisava: referenca uporablja SISTEMSKO pisavo (iOS: San Francisco, Android: Roboto,
+// Pisava: uporabljamo SISTEMSKO pisavo (iOS: San Francisco, Android: Roboto,
 // web: pisava sistema), zato fontFamily ne nastavljamo. Videz določajo velikost in debelina.
 export const typography = {
   display: { fontSize: 32, lineHeight: 38, fontWeight: '800', letterSpacing: -0.8 },

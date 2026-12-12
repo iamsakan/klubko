@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Text } from './Text';
 
-// Barve ozadja začetnic (iste kot v referenci). Barva je odvisna od imena,
+// Barve ozadja začetnic. Barva je odvisna od imena,
 // zato ima ista oseba vedno isto barvo.
 const TINTS = ['#138A5E', '#2E6BE6', '#6C4BD8', '#8A5A00', '#C9302C', '#0E4D3A'];
 

@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { email } from '@/features/auth/schemas';
 import { parseDate, todayIso } from '@/lib/dates';
 
-// Barve ekip, med katerimi izbiramo (iste kot v referenci)
+// Barve ekip, med katerimi izbiramo
 export const TEAM_COLORS = [
   '#138A5E',
   '#1D6FD8',

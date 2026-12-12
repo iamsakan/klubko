@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { ageLabel, formatDate } from '@/lib/dates';
 import { errorMessage } from '@/lib/errors';
+import { isStaff } from '@/lib/roles';
 import {
   Avatar,
   Button,
@@ -34,7 +35,7 @@ import { useDeletePlayer, usePlayer, useUnlinkGuardian } from '../hooks';
 export function PlayerScreen() {
   const { playerId } = useLocalSearchParams<{ playerId: string }>();
   const { role } = useAuth();
-  const isStaff = role === 'admin' || role === 'trener';
+  const staff = isStaff(role); // admin ali trener
   const player = usePlayer(playerId);
   const unlink = useUnlinkGuardian(playerId);
   const remove = useDeletePlayer();
@@ -113,7 +114,7 @@ export function PlayerScreen() {
             </Text>
             <Text color={colors.heroMuted}>{data.team?.name ?? 'Brez ekipe'}</Text>
           </View>
-          {isStaff ? (
+          {staff ? (
             <Button
               label="Uredi"
               icon="create-outline"
@@ -142,25 +143,32 @@ export function PlayerScreen() {
         <ListItem icon="people-outline" title={data.team?.name ?? 'Brez ekipe'} subtitle="Ekipa" />
       </Card>
 
+      {!staff ? (
+        <Notice tone="info" text="Podatke o otroku ureja trener ekipe. Če kaj ni prav, mu to sporočite." />
+      ) : null}
+
       {/* Napredek: zaslon progress.tsx v mapi igralca (pripravi ga modul Napredek igralcev) */}
       <SectionTitle title="Napredek" />
       <Card padded={false}>
         <ListItem
           icon="trending-up-outline"
           title="Rezultati vaj in testov"
-          subtitle={isStaff ? 'Ogled in vpis rezultatov' : 'Napredek vašega otroka'}
+          subtitle={staff ? 'Ogled in vpis rezultatov' : 'Napredek vašega otroka'}
           onPress={() => router.push(progressHref)}
         />
       </Card>
 
-      {isStaff ? (
+      {staff ? (
         <>
           <SectionTitle title="Starši" />
-          <Card padded={false}>
-            {data.guardians.length === 0 ? (
-              <ListItem icon="person-outline" title="Igralec še nima povezanega starša" />
-            ) : (
-              data.guardians.map((guardian, index) => {
+          {data.guardians.length === 0 ? (
+            <Notice
+              tone="warning"
+              text="Igralec še nima povezanega starša. Dokler ga ne povežete, starš ne vidi dogodkov in ne prejema obvestil."
+            />
+          ) : (
+            <Card padded={false}>
+              {data.guardians.map((guardian, index) => {
                 const guardianName = guardian.profile?.full_name || guardian.profile?.email || 'Starš';
                 return (
                   <Fragment key={guardian.user_id}>
@@ -183,9 +191,9 @@ export function PlayerScreen() {
                     />
                   </Fragment>
                 );
-              })
-            )}
-          </Card>
+              })}
+            </Card>
+          )}
           {unlink.isError ? <Notice tone="danger" text={errorMessage(unlink.error)} /> : null}
           <LinkGuardianForm playerId={data.id} />
         </>

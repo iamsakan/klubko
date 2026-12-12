@@ -20,6 +20,7 @@ export function TeamsScreen() {
     <Screen
       title="Ekipe"
       subtitle={isAdmin ? 'Ekipe in igralci kluba' : 'Ekipe, ki jih trenirate'}
+      onRefresh={() => Promise.all([teams.refetch(), players.refetch()])}
       right={
         isAdmin ? (
           <Button label="Nova ekipa" icon="add" size="sm" onPress={() => router.push(`${base}/new`)} />

@@ -3,8 +3,8 @@ import { Fragment } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useAuth } from '@/features/auth/AuthProvider';
-import { ROLE_LABELS } from '@/features/clubs/api';
 import { JoinCodesCard } from '@/features/clubs/JoinCodesCard';
+import { isStaff, ROLE_LABELS } from '@/lib/roles';
 import {
   Avatar,
   Button,
@@ -42,9 +42,7 @@ export function MoreScreen() {
       </Card>
 
       {/* admin: obe kodi in "Nova koda"; trener: samo koda za starše, brez spreminjanja */}
-      {(role === 'admin' || role === 'trener') && club ? (
-        <JoinCodesCard clubId={club.id} canRegenerate={role === 'admin'} />
-      ) : null}
+      {isStaff(role) && club ? <JoinCodesCard clubId={club.id} canRegenerate={role === 'admin'} /> : null}
 
       <SectionTitle title="Moji klubi" />
       <Card padded={false}>

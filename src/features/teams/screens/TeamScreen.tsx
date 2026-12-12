@@ -19,6 +19,8 @@ import {
   Screen,
   SectionTitle,
   spacing,
+  StatGrid,
+  StatTile,
   Text,
   useConfirm,
 } from '@/ui';
@@ -66,11 +68,14 @@ export function TeamScreen() {
 
   const data = team.data;
   const count = players.data?.length ?? 0;
+  // igralci s povezanim staršem – samo njihovi starši vidijo dogodke in dobijo obvestila
+  const linked = (players.data ?? []).filter((p) => p.guardian_count > 0).length;
 
   const onDelete = async () => {
     const ok = await confirm({
       title: `Izbrišem ekipo ${data.name}?`,
       message: 'Igralci ostanejo v klubu, a brez ekipe. Izbrišejo se tudi vsi dogodki ekipe.',
+      requireText: data.name, // dogodkov ni mogoče obnoviti, zato ime ekipe vpiše ročno
     });
     if (ok) remove.mutate(data.id, { onSuccess: () => router.dismissTo(base) });
   };
@@ -88,9 +93,7 @@ export function TeamScreen() {
             <Text variant="title" color={colors.onHero}>
               {data.name}
             </Text>
-            <Text color={colors.heroMuted}>
-              {[data.age_group, `igralcev: ${count}`].filter(Boolean).join(' · ')}
-            </Text>
+            {data.age_group ? <Text color={colors.heroMuted}>{data.age_group}</Text> : null}
           </View>
           <Button
             label="Uredi"
@@ -102,16 +105,30 @@ export function TeamScreen() {
         </View>
       </Card>
 
-      <SectionTitle title="Trenerji" />
-      <Card padded={false}>
-        {data.coaches.length === 0 ? (
-          <ListItem
-            icon="person-outline"
-            title="Ekipa še nima trenerja"
-            subtitle="Dodate ga pri urejanju ekipe."
+      {players.data ? (
+        <StatGrid>
+          <StatTile label="Igralci" value={String(count)} />
+          <StatTile
+            label="S povezanim staršem"
+            value={`${linked} od ${count}`}
+            progress={count > 0 ? linked / count : 0}
           />
-        ) : (
-          data.coaches.map((coach, index) => (
+        </StatGrid>
+      ) : null}
+
+      <SectionTitle title="Trenerji" />
+      {data.coaches.length === 0 ? (
+        <Notice
+          tone="warning"
+          text={
+            isAdmin
+              ? 'Ekipa še nima trenerja. Dodate ga pri urejanju ekipe.'
+              : 'Ekipa še nima trenerja. Doda ga vodstvo kluba.'
+          }
+        />
+      ) : (
+        <Card padded={false}>
+          {data.coaches.map((coach, index) => (
             <Fragment key={coach.user_id}>
               {index > 0 ? <Divider /> : null}
               <ListItem
@@ -119,9 +136,9 @@ export function TeamScreen() {
                 leading={<Avatar name={coach.profile?.full_name ?? '?'} size={40} />}
               />
             </Fragment>
-          ))
-        )}
-      </Card>
+          ))}
+        </Card>
+      )}
 
       <SectionTitle
         title={`Igralci (${count})`}

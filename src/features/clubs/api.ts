@@ -5,13 +5,6 @@
 import type { ClubRole } from '@/features/auth/api';
 import { supabase } from '@/lib/supabase';
 
-// Kako vlogo pokažemo uporabniku
-export const ROLE_LABELS: Record<ClubRole, string> = {
-  admin: 'Vodstvo kluba',
-  trener: 'Trener',
-  stars: 'Starš',
-};
-
 // Ustvari klub; prijavljeni uporabnik postane njegov admin. Vrne id novega kluba.
 export async function createClub(name: string, city: string) {
   const { data, error } = await supabase.rpc('create_club', { p_name: name, p_city: city });

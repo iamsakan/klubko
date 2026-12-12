@@ -3,6 +3,7 @@ import { Modal, Pressable, StyleSheet, View } from 'react-native';
 
 import { Button } from './Button';
 import { Text } from './Text';
+import { TextField } from './TextField';
 import { colors, radii, spacing } from './theme';
 
 export interface ConfirmOptions {
@@ -10,9 +11,12 @@ export interface ConfirmOptions {
   message: string; // kaj se bo zgodilo
   confirmLabel?: string; // napis na gumbu za potrditev (privzeto "Izbriši")
   destructive?: boolean; // nevarno dejanje -> rdeč gumb (privzeto true)
+  // pri dejanjih, ki jih ni mogoče razveljaviti: uporabnik mora vpisati to besedilo (npr. ime
+  // kluba ali "IZBRIŠI"), šele nato je gumb za potrditev omogočen; velike in male črke niso pomembne
+  requireText?: string;
 }
 
-// Pogovorno okno za potrditev (temno okno na zatemnjenem ozadju, kot v referenci).
+// Pogovorno okno za potrditev (temno okno na zatemnjenem ozadju).
 // Enako deluje na webu in telefonu. Klik na ozadje ali tipka Esc pomeni "Prekliči".
 export function ConfirmDialog({
   visible,
@@ -20,9 +24,13 @@ export function ConfirmDialog({
   message,
   confirmLabel = 'Izbriši',
   destructive = true,
+  requireText,
   onConfirm,
   onCancel,
 }: ConfirmOptions & { visible: boolean; onConfirm: () => void; onCancel: () => void }) {
+  const [typed, setTyped] = useState('');
+  const matches = !requireText || typed.trim().toLowerCase() === requireText.trim().toLowerCase();
+
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
       <View style={styles.center}>
@@ -36,11 +44,21 @@ export function ConfirmDialog({
         <View style={styles.dialog} role="alertdialog" aria-modal aria-label={title}>
           <Text variant="heading">{title}</Text>
           <Text color={colors.textMuted}>{message}</Text>
+          {requireText ? (
+            <TextField
+              label={`Za potrditev vpišite »${requireText}«`}
+              value={typed}
+              onChangeText={setTyped}
+              autoCapitalize="none"
+              autoCorrect={false}
+            />
+          ) : null}
           <View style={styles.actions}>
             <Button label="Prekliči" variant="secondary" onPress={onCancel} style={styles.flex} />
             <Button
               label={confirmLabel}
               variant={destructive ? 'danger' : 'primary'}
+              disabled={!matches}
               onPress={onConfirm}
               style={styles.flex}
             />
