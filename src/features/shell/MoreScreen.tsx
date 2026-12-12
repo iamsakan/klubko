@@ -41,7 +41,10 @@ export function MoreScreen() {
         </View>
       </Card>
 
-      {role === 'admin' && club ? <JoinCodesCard clubId={club.id} /> : null}
+      {/* admin: obe kodi in "Nova koda"; trener: samo koda za starše, brez spreminjanja */}
+      {(role === 'admin' || role === 'trener') && club ? (
+        <JoinCodesCard clubId={club.id} canRegenerate={role === 'admin'} />
+      ) : null}
 
       <SectionTitle title="Moji klubi" />
       <Card padded={false}>

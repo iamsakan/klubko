@@ -270,8 +270,10 @@ Pravila preverjata `npm run db:test` (pgTAP, [supabase/tests/database](../supaba
   prek `player_guardians`, zato otroka vidi.
 - **Starš se mora najprej pridružiti klubu**, šele nato ga admin ali trener poveže z otrokom (po e-pošti).
   Povabil po e-pošti za še neregistrirane starše ni.
-- **Trener lahko prebere kodo za starše**, ker sme vabiti starše. V vmesniku je zaenkrat prikazana samo
-  adminu.
+- **Koda za starše velja za cel klub**, ne za posameznega otroka. Kdor jo dobi, se pridruži kot starš,
+  vendar ne vidi nobenega igralca, dokler ga admin ali trener ne poveže z otrokom. Kodo vidita admin in
+  trener (v »Več«, da lahko trener sam povabi starše); novo kodo, ki staro razveljavi, lahko ustvari samo
+  admin – če koda pride v napačne roke, mora trener prositi vodstvo kluba.
 - **Ni dnevnika sprememb** (kdo je kdaj kaj spremenil). Nekatere tabele hranijo le avtorja
   (`created_by`, `recorded_by`, `responded_by`).
 - **Obvestila se ne pošiljajo samodejno.** Vrstica v `notifications` je le zapis v nabiralniku;

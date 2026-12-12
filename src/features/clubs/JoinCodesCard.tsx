@@ -13,10 +13,10 @@ const CODE_LABELS: Partial<Record<ClubRole, string>> = {
   stars: 'Koda za starše',
 };
 
-// Kodi za pridružitev (samo za admina). Admin ju pošlje trenerjem in staršem,
-// ti jo vpišejo pri "Pridruži se s kodo". Z gumbom "Nova koda" stara koda preneha veljati
-// (npr. če je prišla v napačne roke).
-export function JoinCodesCard({ clubId }: { clubId: string }) {
+// Kode za pridružitev. Prejemnik kodo vpiše pri "Pridruži se s kodo".
+// - admin vidi obe kodi in z gumbom "Nova koda" staro kodo razveljavi (npr. če je prišla v napačne roke)
+// - trener vidi samo kodo za starše (to vrne že RLS), da lahko sam povabi starše; nove kode ne more ustvariti
+export function JoinCodesCard({ clubId, canRegenerate }: { clubId: string; canRegenerate: boolean }) {
   const queryClient = useQueryClient();
   const codes = useQuery({ queryKey: ['joinCodes', clubId], queryFn: () => fetchJoinCodes(clubId) });
   const regenerate = useMutation({
@@ -27,7 +27,7 @@ export function JoinCodesCard({ clubId }: { clubId: string }) {
 
   return (
     <>
-      <SectionTitle title="Kode za pridružitev" />
+      <SectionTitle title={canRegenerate ? 'Kode za pridružitev' : 'Koda za pridružitev'} />
       {codes.isError ? (
         <ErrorState onRetry={() => codes.refetch()} />
       ) : (
@@ -46,14 +46,16 @@ export function JoinCodesCard({ clubId }: { clubId: string }) {
                   </Text>
                 </View>
                 {/* gumb je POLEG besedila, vrstica sama ni klikljiva */}
-                <Button
-                  label="Nova koda"
-                  size="sm"
-                  variant="secondary"
-                  icon="refresh"
-                  loading={regenerate.isPending && regenerate.variables === item.role}
-                  onPress={() => regenerate.mutate(item.role)}
-                />
+                {canRegenerate ? (
+                  <Button
+                    label="Nova koda"
+                    size="sm"
+                    variant="secondary"
+                    icon="refresh"
+                    loading={regenerate.isPending && regenerate.variables === item.role}
+                    onPress={() => regenerate.mutate(item.role)}
+                  />
+                ) : null}
               </View>
             </Fragment>
           ))}
@@ -66,7 +68,9 @@ export function JoinCodesCard({ clubId }: { clubId: string }) {
       )}
       {regenerate.isError ? <Notice tone="danger" text={errorMessage(regenerate.error)} /> : null}
       <Text variant="caption" color={colors.textSubtle}>
-        Kodo pošljite trenerjem oziroma staršem. Ko ustvarite novo kodo, stara takoj preneha veljati.
+        {canRegenerate
+          ? 'Kodo pošljite trenerjem oziroma staršem. Ko ustvarite novo kodo, stara takoj preneha veljati.'
+          : 'Kodo pošljite staršem igralcev. Ko se pridružijo, jih povežite z otrokom na profilu igralca. Novo kodo lahko ustvari vodstvo kluba.'}
       </Text>
     </>
   );
