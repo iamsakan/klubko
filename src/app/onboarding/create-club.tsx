@@ -32,7 +32,7 @@ export default function CreateClubScreen() {
   };
 
   return (
-    <Screen title="Registracija kluba" subtitle="Osnovni podatki kluba. Postali boste njegov skrbnik.">
+    <Screen title="Registracija kluba" subtitle="Osnovni podatki kluba. Postali boste član vodstva kluba.">
       <TextField
         label="Ime kluba"
         placeholder="npr. NK Zvezda Ljubljana"

@@ -45,7 +45,8 @@ Pravila za vseh šest članov ekipe. Namen: `main` vedno deluje in vsako spremem
    - **kaj** se spremeni in **zakaj** (povezava na nalogo, če obstaja),
    - **kako preizkusiti** (kateri uporabnik, kateri zaslon, kaj mora videti),
    - ali je v PR-ju **sprememba baze** (nova migracija),
-   - pri spremembah videza posnetek zaslona (telefon in širok zaslon).
+   - pri spremembah videza posnetek zaslona (telefon in širok zaslon); videz in besedila po
+     [docs/smernice.md](docs/smernice.md).
 3. **Vsak PR potrebuje odobritev vsaj enega drugega člana ekipe.** Svojega PR-ja ne odobriš sam.
 4. Pregledovalec preveri, da koda deluje (lokalno jo preizkusi), da je razumljiva in da pravila dostopa
    (RLS) držijo za vse tri vloge. Pripombe se rešijo v isti veji z novimi commiti.
@@ -76,4 +77,5 @@ Pravila za vseh šest članov ekipe. Namen: `main` vedno deluje in vsako spremem
 - Koda naj bo preprosta – raje nekaj vrstic več kot pametna abstrakcija »za vsak primer«.
 - Imena v kodi angleška, besedila za uporabnika slovenska (vikanje). Komentarje v slovenščini piši tam,
   kjer logika ni očitna (zakaj, ne kaj).
-- Nov modul sledi zgledu modula Ekipe in igralci – glej [docs/kako-dodati-modul.md](docs/kako-dodati-modul.md).
+- Nov modul sledi zgledu modula Ekipe in igralci – glej [docs/kako-dodati-modul.md](docs/kako-dodati-modul.md)
+  in [docs/smernice.md](docs/smernice.md).

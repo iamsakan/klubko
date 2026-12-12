@@ -8,7 +8,8 @@ Cilj: aplikacija Klubko je v celoti dokončana in objavljena – spletna različ
 Supabase v oblaku (Frankfurt) – in jo profesor preizkusi na telefonu prek **Expo Go** in **Android APK**.
 Gradnje za iOS ni (zahteva plačljiv Apple račun).
 
-Kako se dela posamezen modul, je opisano v [kako-dodati-modul.md](kako-dodati-modul.md), pravila za
+Kako se dela posamezen modul, je opisano v [kako-dodati-modul.md](kako-dodati-modul.md), videz in
+besedila v [smernice.md](smernice.md), pravila za
 veje in PR v [CONTRIBUTING.md](../CONTRIBUTING.md), tabele in pravila dostopa v
 [podatkovni-model.md](podatkovni-model.md), objava v [objava.md](objava.md).
 
@@ -17,7 +18,7 @@ veje in PR v [CONTRIBUTING.md](../CONTRIBUTING.md), tabele in pravila dostopa v
 | Modul (issue na GitHubu) | Naloge                               | Kdo                                            |
 | ------------------------ | ------------------------------------ | ---------------------------------------------- |
 | Infrastruktura in objava | INF-1, INF-2 ✅, INF-3, INF-4, OBJ-1 | INF-2/3/4: vodja projekta; INF-1, OBJ-1: ekipa |
-| Skupni gradniki          | SKU-1                                | ekipa                                          |
+| Skupni gradniki          | SKU-1 ✅                             | narejeno v osnovi                              |
 | Koledar in dogodki       | KOL-1, KOL-2, KOL-3                  | ekipa                                          |
 | Potrjevanje udeležbe     | UDE-1, UDE-2                         | ekipa                                          |
 | Prisotnost               | PRI-1, PRI-2                         | ekipa                                          |
@@ -39,7 +40,7 @@ Poleg meril pri posamezni nalogi:
 - [ ] Pravila dostopa so v bazi (RLS), ne samo v vmesniku; sprememba baze je v **novi** migraciji s komentarjem na vsaki politiki, tipi so posodobljeni (`npm run db:types`).
 - [ ] `npm run check`, `npm test` in `npm run db:test` gredo skozi (in CI na PR-ju).
 - [ ] Deluje na webu (širok zaslon in 320–400 px brez vodoravnega drsenja) in na telefonu (Expo Go).
-- [ ] Zasloni pokažejo nalaganje, napako in prazen seznam; besedila so v slovenščini (vikanje).
+- [ ] Zasloni pokažejo nalaganje, napako, prazen seznam in »ni najdeno«; videz in besedila po [smernice.md](smernice.md) (vikanje, gradniki iz `@/ui`).
 - [ ] Rešeni prikazi `ComingSoon` in oznake `TODO (modul …)` so odstranjeni.
 - [ ] PR ima odobritev vsaj enega drugega člana ekipe.
 
@@ -171,28 +172,22 @@ PRA-1, KAK-2 in vsi moduli); sodelovanje z vodjo projekta. **Obseg.** Srednji.
 
 ## Skupni gradniki
 
-### SKU-1 – Datum, čas in znesek (DateField, TimeField, EUR)
+### SKU-1 – Skupni gradniki in pomožne funkcije – ✅ narejeno v osnovi
 
-**Kaj in zakaj.** Koledar, računi in napredek potrebujejo vnos datuma, časa in zneska. Naredimo jih
-enkrat, pred moduli, da ne nastanejo trije različni načini in konflikti v `src/lib`.
+> **Narejeno.** Kar potrebuje več modulov, je že v osnovi, da si tega ne naredi vsak po svoje. Kateri
+> gradnik za kaj: [smernice.md](smernice.md#1-kateri-gradnik-za-kaj). Pri vsaki nalogi spodaj je v
+> vrstici **Gradniki** napisano, kaj uporabi.
 
-**Naloge.**
-
-- `src/lib/dates.ts`: `formatTime(iso)` → `17:00`; `formatDateTime(iso)` → `sob., 14. 3. 2027 ob 17:00`;
-  `formatDayHeading(iso)` → `Danes` / `Jutri` / `sobota, 14. 3.`; `parseTime('17:00')`;
-  `combineDateTime(dateIso, 'HH:MM')` → ISO čas (lokalni čas naprave).
-- Novo `src/lib/money.ts`: `formatEur(cents)` → `25,00 €`; `parseEur('25,5')` → `2550` ali `null`.
-- `src/ui/DateField.tsx`, `src/ui/TimeField.tsx` (na osnovi `TextField`, z namigom formata in napako),
-  izvoz iz `src/ui/index.ts`.
-- Jest testi; v `jest.config.js` časovni pas `Europe/Ljubljana`.
-
-**Vloge.** Ne zadeva vlog. **Odvisnosti.** Nobenih – **blokira KOL-1, KOL-2, RAC-2, NAP-2; naredi v prvih
-dneh.** **Obseg.** Majhen.
-
-**Sprejemna merila.**
-
-- [ ] Testi pokrijejo veljavne in neveljavne vnose (`25:00`, `31. 2. 2027`, `abc`, negativen znesek).
-- [ ] Obstoječa `formatDate` in `parseDate` delujeta kot prej (obrazec igralca).
+- `src/lib/dates.ts`: `formatTime`, `formatDateTime`, `formatDayHeading` (Danes / Jutri / Včeraj),
+  `formatRelative` (pred 5 min), `isPast`, `parseTime`, `combineDateTime`, `toLocalDate`.
+- `src/lib/money.ts`: `formatEur` (`25,00 €`), `parseEur` (`'25,5'` → `2550`).
+- `src/lib/labels.ts`: imena, ikone in barve značk za vrsto dogodka, prisotnost, odgovor in račun.
+- `src/lib/roles.ts` (`ROLE_LABELS`, `isStaff`), `src/lib/ids.ts` (`isUuid`),
+  `errorMessage(error, { unique, check })`, osveževanje ob vrnitvi v aplikacijo.
+- `src/ui`: `DateField`, `TimeField`, `CheckboxField`, `StatGrid` + `StatTile`, `CopyButton`,
+  `Notice` z `warning` in `info`, `useConfirm` z `requireText`, `Screen` z `onRefresh`.
+- `useTeamOptions()` v `src/features/teams/hooks.ts` (ekipe kot možnosti za `ChipGroup`).
+- Jest testi; Jest računa v časovnem pasu `Europe/Ljubljana`.
 
 ---
 
@@ -209,7 +204,7 @@ Starš: dogodki ekip svojih otrok, z imenom otroka pri dogodku.
 **Naloge.**
 
 - `src/features/events/` po vzoru `src/features/teams/`: `api.ts` (`fetchEvents(clubId, { from, to, teamId })`,
-  `fetchEvent(id)`; neveljaven id vrne `null` kot `isUuid` v teams), `hooks.ts` (ključi `['events', …]`),
+  `fetchEvent(id)`; neveljaven id vrne `null` z `isUuid` iz `src/lib/ids.ts`), `hooks.ts` (ključi `['events', …]`),
   `components/EventCard.tsx`, `screens/`.
 - **CalendarScreen**: privzeto prihodnji dogodki, stikalo »Pretekli«, razvrščeno po dnevih; kartica z
   ikono vrste (`trening | tekma | turnir | sestanek | drugo`), časom, barvo in imenom ekipe, krajem,
@@ -219,8 +214,10 @@ Starš: dogodki ekip svojih otrok, z imenom otroka pri dogodku.
 - Zamenjaj ComingSoon (datoteke postanejo izvoz v eni vrstici): `src/app/{admin,trener,stars}/calendar/index.tsx`,
   `src/app/{admin,trener}/calendar/[eventId]/index.tsx`, `src/app/stars/calendar/[eventId].tsx`.
 
+**Gradniki.** `formatDayHeading`, `formatTime`, `toLocalDate` (razvrščanje po dnevih), `EVENT_TYPES` in `CANCELLED_BADGE` z `Badge`, `ChipGroup` (Prihodnji / Pretekli, filter ekipe z `useTeamOptions`), `isUuid`, `Screen` z `onRefresh`.
+
 **Tabele.** `events`, `teams`, `players`, `player_guardians`; funkcija `can_manage_event`.
-**Odvisnosti.** SKU-1 – **blokira KOL-2, KOL-3, UDE-1, UDE-2, PRI-1, DOM-1; najvišja prednost.**
+**Odvisnosti.** Nobenih – **blokira KOL-2, KOL-3, UDE-1, UDE-2, PRI-1, DOM-1; najvišja prednost.**
 **Obseg.** Srednji.
 
 **Sprejemna merila.**
@@ -245,7 +242,9 @@ Starš: dogodki ekip svojih otrok, z imenom otroka pri dogodku.
 - Po shranjevanju `router.replace` / `router.dismissTo` (kot NewTeamScreen, EditTeamScreen).
 - Neobvezno: »Ponovi vsak teden do datuma« (več vrstic hkrati).
 
-**Odvisnosti.** KOL-1, SKU-1; z OBV-2 dogovor o gumbu »Obvesti ekipo« pri odpovedi. **Obseg.** Srednji.
+**Gradniki.** `DateField`, `TimeField`, `parseDate`, `parseTime`, `combineDateTime` (primer sheme v [kako-dodati-modul.md](kako-dodati-modul.md)), `ChipGroup` z `useTeamOptions`, `CheckboxField` (ponovi vsak teden), `useConfirm`.
+
+**Odvisnosti.** KOL-1; z OBV-2 dogovor o gumbu »Obvesti ekipo« pri odpovedi. **Obseg.** Srednji.
 
 **Sprejemna merila.**
 
@@ -263,6 +262,8 @@ vpis prisotnosti.
 - `src/app/trener/index.tsx` (pozdrav ostane): kartica »Danes« z gumbom »Prisotnost«
   (`/trener/calendar/<id>/attendance`), »Naslednji dogodki« (7 dni) prek hookov iz KOL-1.
 - Neobvezno (ko obstaja UDE-2): povzetek »pride 6 · ne pride 1 · brez odgovora 1«.
+
+**Gradniki.** `formatDayHeading`, `formatTime`, `StatGrid` + `StatTile` (povzetek odgovorov), `EmptyState`.
 
 **Vloge.** Trener. **Odvisnosti.** KOL-1. **Obseg.** Majhen.
 
@@ -293,6 +294,8 @@ odgovore vidita v UDE-2.
 - Koledar starša: značka stanja pri otroku. `src/app/stars/index.tsx`: naslednji dogodki z gumboma
   (zamenjaj ComingSoon).
 
+**Gradniki.** `ChipGroup` ali dva gumba (Pride / Ne pride), `responseBadge`, `isPast`, onemogočeni gumbi + `Notice` (`info`) z razlogom.
+
 **Tabele.** `event_responses` (RLS: starš za svoje otroke, igralec mora biti v ekipi dogodka).
 **Odvisnosti.** KOL-1. **Obseg.** Srednji.
 
@@ -309,6 +312,8 @@ odgovore vidita v UDE-2.
 
 - Razdelek »Udeležba« v EventScreen za admina in trenerja: povzetek in seznam igralcev s stanjem in razlogom.
 - Neobvezno: trener vpiše odgovor namesto starša (RLS dovoljuje).
+
+**Gradniki.** `responseBadge` z `Badge`, `StatGrid` + `StatTile` (pride · ne pride · brez odgovora).
 
 **Vloge.** Admin, trener; starš ne vidi tujih odgovorov. **Odvisnosti.** KOL-1; API iz UDE-1 (dogovor o
 skupni datoteki). **Obseg.** Majhen.
@@ -334,6 +339,8 @@ skupni datoteki). **Obseg.** Majhen.
 - Naloži obstoječo prisotnost; neobvezno predizpolni iz odgovorov (»ne pride« → »opravičen«).
 - Opozorilo pri dogodku v prihodnosti.
 
+**Gradniki.** `ChipGroup` za stanje vsakega igralca (`ATTENDANCE_STATUS`), `isPast` + `Notice` (`warning`) za dogodek v prihodnosti, `Button loading`.
+
 **Tabele.** `attendance` (RLS: admin ali trener dogodka, samo igralci ekipe dogodka).
 **Vloge.** Admin, trener; starš ne vpisuje. **Odvisnosti.** KOL-1 (pot do zaslona; zaslon lahko začneš
 prej s seedom). **Obseg.** Srednji.
@@ -353,6 +360,8 @@ prej s seedom). **Obseg.** Srednji.
 - Razdelek »Prisotnost« v `src/features/teams/screens/PlayerScreen.tsx`: delež v zadnjih 30 dneh in v sezoni
   (od 1. 9.), število po stanjih, zadnjih 5 dogodkov.
 - API v `src/features/attendance/api.ts` (uporabi ga tudi DOM-1). Neobvezno: povprečje ekipe na `TeamScreen`.
+
+**Gradniki.** `StatGrid` + `StatTile` s `progress` (delež), `ATTENDANCE_STATUS` z `Badge`, `formatDate`.
 
 **Vloge.** Admin, trener: igralci, ki jih vidita. Starš: samo svoji otroci. **Odvisnosti.** Nobenih
 (podatki v seedu); dogovor s PRI-1 o mapi. **Obseg.** Majhen.
@@ -379,6 +388,8 @@ prej s seedom). **Obseg.** Srednji.
 - Značka neprebranih na zavihku »Obvestila«: razširi tip `Tab` in izris v `src/features/shell/AppShell.tsx`
   (stranska vrstica in spodnji zavihki); osveževanje ob vrnitvi v aplikacijo ali vsako minuto.
 
+**Gradniki.** `formatRelative`, `isUuid`, `Screen` z `onRefresh`, `useConfirm` (brisanje); značka na zavihku ostane v modulu.
+
 **Tabele.** `notifications`. **Vloge.** Vsi, samo svoja prejeta obvestila. **Odvisnosti.** Nobenih.
 **Obseg.** Srednji.
 
@@ -400,6 +411,8 @@ sotrenerjem. Starš: ne pošilja (RLS `notifications_insert`).
 - Prejemniki: starši ekipe prek `player_guardians`, člani prek `club_members`; brez podvojenih in brez
   pošiljatelja; en `insert` z vsemi vrsticami.
 - »Poslano« (pošiljatelj vidi svoja poslana). Gumb »Obvesti ekipo« na dogodku; ponudi ga pri odpovedi (KOL-2).
+
+**Gradniki.** `ChipGroup` (prejemniki, ekipa z `useTeamOptions`), `TextField` (`multiline`), `errorMessage`.
 
 **Tabele.** `notifications`, `player_guardians`, `club_members`, `team_coaches`. **Odvisnosti.** OBV-1.
 **Obseg.** Srednji.
@@ -447,7 +460,9 @@ obvestila niso zanesljiva, na webu jih ne izvajamo.
   gumb »Vaje« na `TeamsScreen`.
 - Obrazec: ime (2–60), enota (1–16), »Višja vrednost je boljša«, opis. Brisanje s `useConfirm()`
   (opozorilo: izbrišejo se tudi rezultati).
-- Podvojeno ime → »Vaja s tem imenom že obstaja.« (dopolni `src/lib/errors.ts` za kodo `23505`).
+- Podvojeno ime → »Vaja s tem imenom že obstaja.« (`errorMessage(error, { unique: '…' })`).
+
+**Gradniki.** `CheckboxField` (»Višja vrednost je boljša«), `errorMessage(error, { unique })`, `useConfirm`.
 
 **Tabele.** `exercises`. **Vloge.** Admin, trener; starš vaje vidi le pri rezultatih. **Odvisnosti.**
 Nobenih. **Obseg.** Majhen.
@@ -469,8 +484,10 @@ Nobenih. **Obseg.** Majhen.
   (`View`-ji ali `react-native-svg` prek `npx expo install`), zgodovina.
 - Vpis (admin, trener): vaja, vrednost, datum (`DateField`, privzeto danes), opomba; urejanje in brisanje.
 
+**Gradniki.** `DateField` (privzeto `todayIso()`), `StatGrid` + `StatTile` (zadnja in najboljša vrednost), `formatDate`; graf ostane v modulu.
+
 **Tabele.** `exercise_results`, `exercises`. **Vloge.** Admin, trener: vpis; starš: ogled.
-**Odvisnosti.** SKU-1; NAP-1 (vaje iz seeda zadoščajo za začetek). **Obseg.** Srednji.
+**Odvisnosti.** NAP-1 (vaje iz seeda zadoščajo za začetek). **Obseg.** Srednji.
 
 **Sprejemna merila.**
 
@@ -494,8 +511,10 @@ Nobenih. **Obseg.** Majhen.
 - Podrobnosti: »Označi kot plačan« (`placan`, `paid_at = now()`), »Prekliči«, »Ponovno odpri«
   (`paid_at = null` zaradi `check`).
 
+**Gradniki.** `formatEur`, `invoiceBadge` z `Badge`, `ChipGroup` (filter), `StatTile` (vsota odprtih), `useConfirm`, `isUuid`.
+
 **Tabele.** `invoices`, `players`. **Vloge.** Admin; trener računov ne vidi; starš v RAC-3.
-**Odvisnosti.** SKU-1. **Obseg.** Srednji.
+**Odvisnosti.** Nobenih. **Obseg.** Srednji.
 
 **Sprejemna merila.**
 
@@ -512,7 +531,9 @@ Nobenih. **Obseg.** Majhen.
   pri ekipi en `insert` z vrstico za vsakega igralca.
 - Urejanje in brisanje odprtega računa (s potrditvijo). Neobvezno: razdelek »Računi« na profilu igralca za admina.
 
-**Tabele.** `invoices`, `players`, `teams`. **Vloge.** Admin. **Odvisnosti.** RAC-1, SKU-1. **Obseg.** Srednji.
+**Gradniki.** `parseEur`, `DateField`, `ChipGroup` z `useTeamOptions`, `useConfirm`.
+
+**Tabele.** `invoices`, `players`, `teams`. **Vloge.** Admin. **Odvisnosti.** RAC-1. **Obseg.** Srednji.
 
 **Sprejemna merila.**
 
@@ -529,6 +550,8 @@ Nobenih. **Obseg.** Majhen.
 - `src/app/stars/payments.tsx`: odprti in plačani računi po otrocih, značka »Zapadlo«, vsota odprtih.
 - Navodila za plačilo: prejemnik in IBAN (KLU-2), znesek, sklic (npr. `SI00` + oznaka računa), vse za kopiranje.
 - Neobvezno: opozorilo na domačem zaslonu starša pri zapadlem računu.
+
+**Gradniki.** `formatEur`, `invoiceBadge`, `CopyButton` (IBAN, sklic, znesek), `Notice` (`info`) brez IBAN-a.
 
 **Tabele.** `invoices`, `clubs`. **Vloge.** Starš, samo računi svojih otrok. **Odvisnosti.** KLU-2 (brez nje:
 »Za navodila se obrnite na klub«). **Obseg.** Majhen.
@@ -559,6 +582,8 @@ Vsi: »Izstopi iz kluba«.
 - »Izstopi iz kluba« v »Več« za vse; po izstopu `refresh()` iz `AuthProvider` in `router.replace('/')`.
 - Sporočilo baze za zadnjega admina pokaži uporabniku (`errorMessage`).
 
+**Gradniki.** `ROLE_LABELS`, `ChipGroup` (vloga), `useConfirm`, `errorMessage` (sporočilo za zadnjega admina), `Avatar`, `ListItem`.
+
 **Tabele.** `club_members`, `profiles`. **Odvisnosti.** Nobenih. **Obseg.** Majhen.
 
 **Sprejemna merila.**
@@ -576,8 +601,10 @@ izbrisati klub z vsemi podatki.
 
 - Nova migracija: `clubs.payment_recipient`, `clubs.iban` (neobvezna, `check` za format IBAN).
 - Zaslon »Nastavitve kluba« (admin), povezava v `MoreScreen`; Zod shema.
-- »Izbriši klub«: potrditev z vpisom imena kluba; nato `refresh()` in `router.replace('/')`.
+- »Izbriši klub«: potrditev z vpisom imena kluba (`useConfirm` z `requireText`); nato `refresh()` in `router.replace('/')`.
 - Posodobi `podatkovni-model.md`.
+
+**Gradniki.** `useConfirm` z `requireText` (ime kluba), `errorMessage(error, { check })` za IBAN, `TextField`.
 
 **Tabele.** `clubs` (RLS `clubs_update`, `clubs_delete`). **Vloge.** Admin. **Odvisnosti.** Nobenih
 (blokira popoln RAC-3). **Obseg.** Majhen.
@@ -602,6 +629,8 @@ izbrisati klub z vsemi podatki.
   po shranjevanju `refresh()` iz `AuthProvider`.
 - »Spremeni geslo«: `supabase.auth.updateUser({ password })`, shema `newPassword` iz `src/features/auth/schemas.ts`.
 
+**Gradniki.** `TextField`, shema `newPassword` iz `src/features/auth/schemas.ts`, `Notice` (`success`).
+
 **Tabele.** `profiles` (RLS `profiles_update`). **Vloge.** Vsi, samo svoj profil. **Odvisnosti.** Nobenih.
 **Obseg.** Majhen.
 
@@ -620,8 +649,10 @@ izbrisati klub z vsemi podatki.
   (`service_role` samo na strežniku) izbriše uporabnika. Ostalo se izbriše prek `on delete cascade`.
 - Zadnji admin kluba: baza brisanje že zavrne (sprožilec iz `clanstvo_v_klubu`). Funkcija naj to preveri
   vnaprej in vrne »Najprej predajte vodenje kluba ali izbrišite klub.«
-- Gumb »Izbriši račun« (potrditev z vpisom `IZBRIŠI`), nato odjava.
+- Gumb »Izbriši račun« (potrditev z vpisom `IZBRIŠI`: `useConfirm` z `requireText`), nato odjava.
 - Namestitev funkcije v `objava.md`; posodobi seznam »Pred javno objavo«.
+
+**Gradniki.** `useConfirm` z `requireText: 'IZBRIŠI'`, `errorMessage`.
 
 **Odvisnosti.** INF-2 za namestitev v oblak (vodja projekta). **Obseg.** Srednji.
 
@@ -654,6 +685,8 @@ ekipa; ni pravni nasvet.
 - `src/features/teams/components/PlayerForm.tsx` (nov igralec): obvezno »Potrjujem, da ima klub privolitev
   staršev za obdelavo podatkov otroka.«
 
+**Gradniki.** `CheckboxField` (soglasje ob registraciji, privolitev staršev pri novem igralcu).
+
 **Odvisnosti.** Nobenih (besedilo dopolni, ko so znani ponudniki iz INF-3 in OBV-3). **Obseg.** Srednji.
 
 **Sprejemna merila.**
@@ -675,6 +708,8 @@ ekipa; ni pravni nasvet.
 - `src/app/admin/index.tsx` (pozdrav ostane): število ekip in igralcev, igralci brez ekipe; naslednjih
   5 dogodkov; odprti računi (število, vsota, zapadli); prisotnost zadnjih 30 dni po ekipah.
 - API iz KOL-1, RAC-1, PRI-2; štetja z `select('id', { count: 'exact', head: true })`.
+
+**Gradniki.** `StatGrid` + `StatTile` (s `progress` za prisotnost), `formatEur`, `formatDayHeading`, `formatTime`, `invoiceBadge`.
 
 **Vloge.** Admin. **Odvisnosti.** KOL-1, RAC-1, PRI-2. **Obseg.** Srednji.
 
@@ -734,16 +769,16 @@ pokriti, da moduli ne pokvarijo obstoječih pravil.
 
 ## Vrstni red
 
-Kritična pot: **SKU-1 → KOL-1 → (UDE, PRI-1, KOL-2) → DOM-1 → KAK-2 → OBJ-1**. KOL-1 naj bo združen
+Kritična pot: **KOL-1 → (UDE, PRI-1, KOL-2) → DOM-1 → KAK-2 → OBJ-1**. KOL-1 naj bo združen
 čim prej – nanj čaka največ nalog.
 
-| Faza              | Naloge (v isti fazi tečejo vzporedno)                                                  |
-| ----------------- | -------------------------------------------------------------------------------------- |
-| **0 – takoj**     | INF-1, SKU-1, KAK-1, OBV-1, NAP-1, KLU-1, KLU-2, PRO-1, PRI-2; vodja: INF-4 (INF-2 ✅) |
-| **1 – po SKU-1**  | KOL-1 (prednost), RAC-1, NAP-2, OBV-2 (po OBV-1), PRA-1; vodja: INF-3                  |
-| **2 – po KOL-1**  | KOL-2, KOL-3, UDE-1, UDE-2, PRI-1, RAC-2, RAC-3 (po KLU-2), PRO-2 (po INF-2)           |
-| **3**             | OBV-3 (po OBV-2 in APK iz INF-4), DOM-1 (po KOL-1, RAC-1, PRI-2)                       |
-| **4 – zaključek** | KAK-2, nato OBJ-1                                                                      |
+| Faza              | Naloge (v isti fazi tečejo vzporedno)                                                             |
+| ----------------- | ------------------------------------------------------------------------------------------------- |
+| **0 – takoj**     | KOL-1 (prednost), INF-1, KAK-1, OBV-1, NAP-1, KLU-1, KLU-2, PRO-1, PRI-2; vodja: INF-4 (INF-2 ✅) |
+| **1**             | RAC-1, NAP-2, OBV-2 (po OBV-1), PRA-1; vodja: INF-3                                               |
+| **2 – po KOL-1**  | KOL-2, KOL-3, UDE-1, UDE-2, PRI-1, RAC-2, RAC-3 (po KLU-2), PRO-2 (po INF-2)                      |
+| **3**             | OBV-3 (po OBV-2 in APK iz INF-4), DOM-1 (po KOL-1, RAC-1, PRI-2)                                  |
+| **4 – zaključek** | KAK-2, nato OBJ-1                                                                                 |
 
 Pri vzporednem delu:
 
@@ -757,17 +792,17 @@ Pri vzporednem delu:
 
 Vodja projekta (Anel) naredi INF-2 (✅ narejeno), INF-3 in INF-4, je skrbnik baze
 (`npx supabase db push --remote`) in pregleduje PR-je z migracijami.
-Ostalo je razdeljeno med pet članov: skupaj 43 točk, 8–9 na osebo, vsak s svojim področjem.
+Ostalo je razdeljeno med pet članov: skupaj 42 točk, 8–9 na osebo, vsak s svojim področjem.
 
 | Oseba | Področje                                   | Naloge                                   | Točke |
 | ----- | ------------------------------------------ | ---------------------------------------- | ----- |
-| **1** | Koledar, nadzorna plošča, varnost          | SKU-1, KOL-1, KOL-2, KOL-3, DOM-1, KAK-2 | 9     |
+| **1** | Koledar, nadzorna plošča, varnost          | KOL-1, KOL-2, KOL-3, DOM-1, KAK-2        | 8     |
 | **2** | Udeležba, prisotnost, testi pravic         | KAK-1, UDE-1, UDE-2, PRI-1, PRI-2        | 8     |
 | **3** | Obvestila in profil                        | OBV-1, OBV-2, OBV-3, PRO-1               | 8     |
 | **4** | Napredek, računi, nastavitve kluba         | KLU-2, NAP-1, NAP-2, RAC-1, RAC-2, RAC-3 | 9     |
 | **5** | CI, člani, brisanje računa, pravno, objava | INF-1, KLU-1, PRO-2, PRA-1, OBJ-1        | 9     |
 
-- **Oseba 1** nosi kritično pot: najprej SKU-1 in KOL-1.
+- **Oseba 1** nosi kritično pot: najprej KOL-1 (skupni gradniki so že narejeni).
 - **Oseba 2** medtem naredi KAK-1 in PRI-2 (ne potrebujeta koledarja), nato udeležbo in prisotnost.
 - **Oseba 3** ima potisna obvestila; z vodjo se uskladi glede APK (INF-4).
 - **Oseba 4** ima vse z denarjem in vajami, vključno z IBAN-om v nastavitvah kluba.

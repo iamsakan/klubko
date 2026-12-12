@@ -13,7 +13,7 @@ export default function OnboardingWelcome() {
       <Choice
         icon="trophy-outline"
         title="Registriraj klub"
-        hint="Za vodstvo kluba. Postanete skrbnik kluba."
+        hint="Za vodstvo kluba. Postanete član vodstva kluba."
         onPress={() => router.push('/onboarding/create-club')}
       />
       <Choice

@@ -139,7 +139,9 @@ Projekt ima dve vrsti testov. Pred oddajo PR naj gredo skozi oboji (in `npm run 
 npm test
 ```
 
-- Testi so datoteke `*.test.tsx` poleg komponente, npr. [src/ui/Button.test.tsx](src/ui/Button.test.tsx).
+- Testi so datoteke `*.test.tsx` poleg komponente, npr. [src/ui/Button.test.tsx](src/ui/Button.test.tsx), in
+  `*.test.ts` poleg pomožnih funkcij, npr. [src/lib/dates.test.ts](src/lib/dates.test.ts). Jest računa v
+  časovnem pasu `Europe/Ljubljana` (nastavljeno v `jest.config.js`).
 - Uporabljamo [React Native Testing Library](https://callstack.github.io/react-native-testing-library/):
   komponento narišemo z `await render(...)`, jo poiščemo kot uporabnik (`screen.getByRole('button', { name: 'Shrani' })`)
   in pritisnemo z `await fireEvent.press(...)`.
@@ -198,6 +200,7 @@ Lokalno se e-pošta ne pošilja zares – poišči jo v Mailpitu na http://127.0
 
 - [docs/podatkovni-model.md](docs/podatkovni-model.md) – tabele, povezave (ER diagram), pravila dostopa, znane omejitve
 - [docs/kako-dodati-modul.md](docs/kako-dodati-modul.md) – kako skupina doda svoj modul, korak za korakom
+- [docs/smernice.md](docs/smernice.md) – videz in besedila: kateri gradnik za kaj, razmiki, stanja zaslonov, vloge, vikanje
 - [CONTRIBUTING.md](CONTRIBUTING.md) – veje, commiti, pull requesti in spremembe baze
 - [docs/objava.md](docs/objava.md) – objava na Vercel in Supabase v oblaku, seznam pred javno objavo
 - [docs/naloge.md](docs/naloge.md) – naloge do dokončane aplikacije (oznake KOL-1, UDE-1 … iz issuejev), vrstni red in razdelitev
