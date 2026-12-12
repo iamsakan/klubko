@@ -89,18 +89,19 @@ Kodi za pridružitev novega uporabnika: `TRENER2026` (trener) in `STARSI2026` (s
 
 ## Ukazi
 
-| Ukaz               | Kaj naredi                                                                      |
-| ------------------ | ------------------------------------------------------------------------------- |
-| `npm run web`      | aplikacija v brskalniku                                                         |
-| `npm start`        | razvojni strežnik za telefon (Expo Go) in brskalnik                             |
-| `npm run check`    | preverjanje tipov (TypeScript) in lint (ESLint + Prettier)                      |
-| `npm run format`   | samodejno oblikovanje vseh datotek (Prettier)                                   |
-| `npm test`         | testi komponent (Jest)                                                          |
-| `npm run db:start` | zažene lokalni Supabase (`db:stop` ga ustavi)                                   |
-| `npm run db:reset` | baza na novo: vse migracije + testni podatki                                    |
-| `npm run db:test`  | testi pravic v bazi (pgTAP)                                                     |
-| `npm run db:rls`   | hiter ročni pregled pravic na testnih podatkih                                  |
-| `npm run db:types` | po spremembi baze na novo ustvari TypeScript tipe (`src/lib/database.types.ts`) |
+| Ukaz                | Kaj naredi                                                                      |
+| ------------------- | ------------------------------------------------------------------------------- |
+| `npm run web`       | aplikacija v brskalniku                                                         |
+| `npm start`         | razvojni strežnik za telefon (Expo Go) in brskalnik                             |
+| `npm run check`     | preverjanje tipov (TypeScript) in lint (ESLint + Prettier)                      |
+| `npm run format`    | samodejno oblikovanje vseh datotek (Prettier)                                   |
+| `npm test`          | testi komponent (Jest)                                                          |
+| `npm run db:start`  | zažene lokalni Supabase (`db:stop` ga ustavi)                                   |
+| `npm run db:reset`  | baza na novo: vse migracije + testni podatki                                    |
+| `npm run db:test`   | testi pravic v bazi (pgTAP)                                                     |
+| `npm run db:rls`    | hiter ročni pregled pravic na testnih podatkih                                  |
+| `npm run db:types`  | po spremembi baze na novo ustvari TypeScript tipe (`src/lib/database.types.ts`) |
+| `npm run build:web` | produkcijska gradnja spletne različice v `dist/` (to naredi Vercel)             |
 
 ## Struktura projekta
 
@@ -194,3 +195,4 @@ Lokalno se e-pošta ne pošilja zares – poišči jo v Mailpitu na http://127.0
 - [docs/podatkovni-model.md](docs/podatkovni-model.md) – tabele, povezave (ER diagram), pravila dostopa, znane omejitve
 - [docs/kako-dodati-modul.md](docs/kako-dodati-modul.md) – kako skupina doda svoj modul, korak za korakom
 - [CONTRIBUTING.md](CONTRIBUTING.md) – veje, commiti, pull requesti in spremembe baze
+- [docs/objava.md](docs/objava.md) – objava na Vercel in Supabase v oblaku, seznam pred javno objavo

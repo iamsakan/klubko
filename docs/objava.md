@@ -1,0 +1,130 @@
+# Objava
+
+Kako spletno različico Klubka objavimo na **Vercel** z bazo v **Supabase** v oblaku (regija Frankfurt).
+Postopek je enkraten; kasneje se ob vsakem pushu na `main` objavi samodejno.
+
+```
+brskalnik ──► Vercel (statične datoteke iz dist/)
+    │
+    └──────► Supabase v oblaku (Auth + Postgres z RLS)
+```
+
+Aplikacija je po gradnji samo nabor statičnih datotek (HTML, JS). Strežniške kode na Vercelu ni –
+vse podatke ščiti RLS v Supabase. Nastavitvi sta samo dve:
+
+| Spremenljivka                   | Vrednost                                 |
+| ------------------------------- | ---------------------------------------- |
+| `EXPO_PUBLIC_SUPABASE_URL`      | `https://<ref-projekta>.supabase.co`     |
+| `EXPO_PUBLIC_SUPABASE_ANON_KEY` | javni ključ (Publishable key / anon key) |
+
+> **Seed in testni uporabniki (`@klubko.test`, geslo `Klubko123!`) nikoli ne gredo v produkcijo.**
+> `supabase db push` seeda ne pošlje; nikoli ne uporabi `--include-seed` in nikoli ne poženi `seed.sql`
+> v produkcijski bazi.
+
+## 1. Projekt v Supabase
+
+1. Na [supabase.com/dashboard](https://supabase.com/dashboard) ustvari nov projekt:
+   - **Region:** Central EU (Frankfurt) – podatki ostanejo v EU.
+   - **Database password:** dolgo naključno geslo; shrani ga v upravitelj gesel (ne v repozitorij).
+2. Po nekaj minutah v **Project Settings → API** (ali gumb _Connect_) prepiši:
+   - **Project URL** → `EXPO_PUBLIC_SUPABASE_URL`
+   - **Publishable key** (oz. `anon` key) → `EXPO_PUBLIC_SUPABASE_ANON_KEY`
+   - Ključa `service_role` / **secret** ne kopiraj nikamor v aplikacijo ali na Vercel – obide vsa pravila RLS.
+
+## 2. Shema baze (`supabase db push`)
+
+Na svojem računalniku, v mapi projekta:
+
+```bash
+npx supabase login                               # odpre brskalnik za prijavo v Supabase
+npx supabase link --project-ref <ref-projekta>   # ref je del URL-ja: https://<ref>.supabase.co
+npx supabase db push --dry-run                   # pokaže, katere migracije bi se izvedle
+npx supabase db push                             # izvede jih v oblaku
+```
+
+- `db push` izvede samo migracije iz `supabase/migrations`, ki v oblaku še niso bile izvedene.
+  Seeda ne izvede.
+- Ko kasneje kdo doda migracijo (in se PR združi v `main`), jo v oblak pošlje en dogovorjeni član ekipe
+  z istim `npx supabase db push`. Baze v oblaku nikoli ne spreminjaj ročno v Studiu.
+- `npx supabase config push` **ne uporabljaj** – v oblak bi prepisal lokalne nastavitve iz
+  `supabase/config.jsonc` (npr. Site URL `http://localhost:8081` in izklopljeno potrjevanje e-pošte).
+  Nastavitve Auth urejamo v nadzorni plošči (korak 4).
+
+Preveri: v **Table Editor** je 16 tabel, vse z oznako RLS; v **Authentication → Users** ni nobenega
+uporabnika.
+
+## 3. Projekt na Vercel
+
+1. Na [vercel.com](https://vercel.com) → **Add New → Project** → uvozi repozitorij z GitHuba.
+2. Nastavitve gradnje so že v [vercel.json](../vercel.json), zato jih ne spreminjaj:
+   - `buildCommand`: `npm run build:web` (= `expo export --platform web`, rezultat v `dist/`)
+   - `outputDirectory`: `dist`
+   - `rewrites`: vsak naslov, ki ni obstoječa datoteka, vrne `index.html`. Brez tega bi osvežitev strani
+     na npr. `/admin/teams` vrnila 404, ker taka datoteka ne obstaja – zaslone izbira Expo Router v brskalniku.
+3. **Environment Variables:** dodaj obe spremenljivki iz tabele zgoraj za okolji **Production** in
+   **Preview**.
+4. **Deploy.** Dobiš naslov, npr. `https://klubko.vercel.app`.
+
+Vrednosti `EXPO_PUBLIC_…` se ob gradnji **vgradijo v JavaScript**. Ko spremenljivko na Vercelu spremeniš,
+moraš projekt zgraditi znova (**Deployments → … → Redeploy**). Če spremenljivki manjkata, se stran naloži
+prazna, v konzoli brskalnika pa piše »Manjka EXPO_PUBLIC_SUPABASE_URL …«.
+
+Lokalno gradnjo preizkusiš z `npm run build:web` – vanjo se vgradijo vrednosti iz tvoje `.env`
+(lokalni Supabase), zato mape `dist/` ne nalagaj nikamor ročno (je v `.gitignore`). Objavlja Vercel.
+
+## 4. Nastavitve Auth v Supabase
+
+**Authentication → URL Configuration:**
+
+- **Site URL:** `https://klubko.vercel.app` (tvoj naslov z Vercela, brez poševnice na koncu)
+- **Redirect URLs** (vsak v svojo vrstico):
+  - `https://klubko.vercel.app/**` – povezave iz e-pošte (potrditev računa, novo geslo) vodijo na
+    `/auth/callback`; aplikacija naslov sestavi iz domene, na kateri teče
+  - `https://*-<ime-ekipe>.vercel.app/**` – predogledne objave (Preview) posameznih PR-jev
+  - `klubko://**` – mobilna aplikacija (shema iz `app.json`), ko jo bomo izdali
+  - lastna domena, če jo kasneje dodaš (npr. `https://app.klubko.si/**`)
+
+**Authentication → Sign In / Providers → Email:**
+
+- **Confirm email:** vklopljeno (privzeto) – uporabnik mora potrditi e-pošto.
+- **Minimum password length:** 8 (enako kot preverja aplikacija).
+
+E-poštne predloge (**Authentication → Emails**) prevedi v slovenščino; povezava v njih naj ostane
+`{{ .ConfirmationURL }}`.
+
+## 5. Preverjanje po objavi
+
+1. Odpri naslov z Vercela, registriraj nov račun s pravim e-naslovom in ga potrdi prek povezave v e-pošti.
+2. Ustvari klub (postaneš admin), v **Več** prepiši kodo za trenerje.
+3. V drugem brskalniku (ali zasebnem oknu) registriraj drug račun in se pridruži s kodo.
+4. Preveri, da vsak vidi samo svoje; osveži stran na globoki povezavi (npr. `/admin/teams`) – ne sme biti 404.
+5. Pozabljeno geslo: povezava iz e-pošte mora odpreti zaslon za novo geslo na tvoji domeni.
+
+## Pred javno objavo
+
+Zgornji koraki zadoščajo za preizkus v ekipi. Preden aplikacijo uporabljajo pravi klubi, starši in otroci,
+mora biti izpolnjeno vse spodaj.
+
+- [ ] **Lastni SMTP.** Vgrajeni e-poštni strežnik Supabase je samo za preizkus: pošlje le nekaj sporočil na
+      uro in samo na naslove članov ekipe v Supabase. V **Authentication → Emails → SMTP Settings** nastavi
+      ponudnika (npr. Resend, Postmark, Brevo) z lastno domeno pošiljatelja (SPF, DKIM).
+- [ ] **Politika zasebnosti.** Javna stran, ki pove, katere podatke zbiramo (imena, e-pošta, telefon,
+      podatki o otrocih, prisotnost, rezultati, računi), zakaj, kako dolgo jih hranimo, kdo jih obdeluje
+      (Supabase, Vercel, ponudnik SMTP) in kako uporabnik uveljavlja pravice po GDPR. Povezava na
+      registraciji in v »Več«.
+- [ ] **Privolitev staršev.** Aplikacija hrani podatke o mladoletnih. Klub mora imeti pravno podlago
+      (praviloma privolitev staršev) za vnos otrokovih podatkov; ob registraciji starša in ob dodajanju
+      igralca to jasno zapiši. Dogovor (pogodba o obdelavi) med nami in klubom.
+- [ ] **Brisanje računa.** Uporabnik mora sam izbrisati svoj račun in podatke (GDPR; za objavo v App Store
+      in Google Play je to obvezno). Še ni narejeno – potrebna je funkcija v bazi ali Edge Function, ki
+      izbriše uporabnika iz `auth.users` (ostalo se izbriše prek `on delete cascade`).
+- [ ] **Pregled RLS.**
+  - `npm run db:test` gre skozi; za vsak modul obstaja test, da tuja vloga ne vidi tujih podatkov.
+  - V Supabase **Advisors → Security Advisor** ni opozoril.
+  - Vsaka tabela ima RLS; vloga `anon` nima pravic na tabelah; RPC-ji so dovoljeni samo `authenticated`.
+  - Ključ `service_role` ni nikjer v aplikaciji, repozitoriju ali na Vercelu.
+- [ ] **Ni testnih podatkov.** V produkcijski bazi ni uporabnikov `@klubko.test`
+      (`select email from auth.users where email like '%@klubko.test';` vrne 0 vrstic).
+- [ ] **Varnostne kopije.** Brezplačni paket Supabase nima obnovitve na točko v času in projekt po
+      tednu neaktivnosti zaustavi – za prave uporabnike plačljiv paket ali vsaj redni `pg_dump`.
+- [ ] **Lastna domena** (neobvezno) – nastavi jo v Vercel in dodaj v Site URL / Redirect URLs.
