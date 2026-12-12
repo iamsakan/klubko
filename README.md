@@ -1,5 +1,8 @@
 # Klubko
 
+**Produkcija:** [https://klubko-si.vercel.app](https://klubko-si.vercel.app) (objava je opisana v
+[docs/objava.md](docs/objava.md))
+
 Aplikacija za upravljanje mladinskih športnih klubov: ekipe, igralci, dogodki, prisotnost, obvestila,
 napredek igralcev in računi. Deluje na telefonu (Android, iOS) in v brskalniku. Uporabniški vmesnik je v
 slovenščini.
@@ -78,7 +81,7 @@ Ustvari jih `npm run db:reset` iz [supabase/seed.sql](supabase/seed.sql). Geslo 
 Kodi za pridružitev novega uporabnika: `TRENER2026` (trener) in `STARSI2026` (starš).
 
 > **Seed in testni uporabniki so samo za lokalni razvoj.** V produkcijsko bazo jih nikoli ne pošiljamo
-> (`supabase db push` brez `--include-seed`).
+> (`supabase db push --remote` brez `--include-seed`).
 
 ### Zagon na telefonu
 

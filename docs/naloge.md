@@ -14,21 +14,21 @@ veje in PR v [CONTRIBUTING.md](../CONTRIBUTING.md), tabele in pravila dostopa v
 
 ## Pregled
 
-| Modul (issue na GitHubu) | Naloge                            | Kdo                                            |
-| ------------------------ | --------------------------------- | ---------------------------------------------- |
-| Infrastruktura in objava | INF-1, INF-2, INF-3, INF-4, OBJ-1 | INF-2/3/4: vodja projekta; INF-1, OBJ-1: ekipa |
-| Skupni gradniki          | SKU-1                             | ekipa                                          |
-| Koledar in dogodki       | KOL-1, KOL-2, KOL-3               | ekipa                                          |
-| Potrjevanje udeležbe     | UDE-1, UDE-2                      | ekipa                                          |
-| Prisotnost               | PRI-1, PRI-2                      | ekipa                                          |
-| Obvestila                | OBV-1, OBV-2, OBV-3               | ekipa                                          |
-| Napredek igralcev        | NAP-1, NAP-2                      | ekipa                                          |
-| Računi                   | RAC-1, RAC-2, RAC-3               | ekipa                                          |
-| Upravljanje kluba        | KLU-1, KLU-2                      | ekipa                                          |
-| Profil in račun          | PRO-1, PRO-2                      | ekipa                                          |
-| Pravno                   | PRA-1                             | ekipa                                          |
-| Nadzorna plošča          | DOM-1                             | ekipa                                          |
-| Kakovost in varnost      | KAK-1, KAK-2                      | ekipa                                          |
+| Modul (issue na GitHubu) | Naloge                               | Kdo                                            |
+| ------------------------ | ------------------------------------ | ---------------------------------------------- |
+| Infrastruktura in objava | INF-1, INF-2 ✅, INF-3, INF-4, OBJ-1 | INF-2/3/4: vodja projekta; INF-1, OBJ-1: ekipa |
+| Skupni gradniki          | SKU-1                                | ekipa                                          |
+| Koledar in dogodki       | KOL-1, KOL-2, KOL-3                  | ekipa                                          |
+| Potrjevanje udeležbe     | UDE-1, UDE-2                         | ekipa                                          |
+| Prisotnost               | PRI-1, PRI-2                         | ekipa                                          |
+| Obvestila                | OBV-1, OBV-2, OBV-3                  | ekipa                                          |
+| Napredek igralcev        | NAP-1, NAP-2                         | ekipa                                          |
+| Računi                   | RAC-1, RAC-2, RAC-3                  | ekipa                                          |
+| Upravljanje kluba        | KLU-1, KLU-2                         | ekipa                                          |
+| Profil in račun          | PRO-1, PRO-2                         | ekipa                                          |
+| Pravno                   | PRA-1                                | ekipa                                          |
+| Nadzorna plošča          | DOM-1                                | ekipa                                          |
+| Kakovost in varnost      | KAK-1, KAK-2                         | ekipa                                          |
 
 Obseg: **majhen** (1 točka) ≈ nekaj dni, **srednji** (2) ≈ teden, **velik** (3) ≈ več kot teden.
 
@@ -70,7 +70,11 @@ vsak PR, da `main` vedno deluje.
 - [ ] Job db izvede vse migracije in `npm run db:test` gre skozi.
 - [ ] `main` je zaščitena (PR, 1 odobritev, uspešen CI); skrivnosti niso potrebne in niso v repozitoriju.
 
-### INF-2 – Produkcijsko okolje: Supabase v oblaku in Vercel _(naredi vodja projekta)_
+### INF-2 – Produkcijsko okolje: Supabase v oblaku in Vercel _(naredi vodja projekta)_ – ✅ narejeno
+
+> **Narejeno.** Stran: [https://klubko-si.vercel.app](https://klubko-si.vercel.app), projekt Supabase
+> `hebmynjbbrasybcsowdb` (Frankfurt). Kako je objava potekala in ukazi za nove migracije
+> (`npx supabase db push --remote`) so v [objava.md](objava.md). Potrjevanje e-pošte je do INF-3 izklopljeno.
 
 **Kaj in zakaj.** Za predogled PR-jev in objavo potrebujemo bazo v oblaku in spletno stran na Vercelu.
 Postopek je v [objava.md](objava.md) (koraki 1–5).
@@ -78,19 +82,19 @@ Postopek je v [objava.md](objava.md) (koraki 1–5).
 **Naloge.**
 
 - Projekt Supabase (Central EU – Frankfurt), člani ekipe povabljeni v organizacijo.
-- `npx supabase link`, `npx supabase db push` (**brez** `--include-seed`).
-- Projekt na Vercelu (`vercel.json` je pripravljen), spremenljivki `EXPO_PUBLIC_…` za Production in Preview.
-- Auth → URL Configuration: Site URL in Redirect URLs (produkcija, `https://*-<ekipa>.vercel.app/**`, `klubko://**`).
-- Vodja projekta je **skrbnik baze**: po vsakem združenem PR-ju z migracijo izvede `db push`.
+- `npx supabase link`, `npx supabase db push --remote` (**brez** `--include-seed`).
+- Projekt na Vercelu (`vercel.json` je pripravljen), spremenljivki `EXPO_PUBLIC_…` (tip Config) za Production in Preview.
+- Auth → URL Configuration: Site URL in Redirect URLs (produkcija, `https://klubko-*-anel-s-projects1.vercel.app/**`, `klubko://**`).
+- Vodja projekta (Anel) je **skrbnik baze**: po vsakem združenem PR-ju z migracijo izvede `npx supabase db push --remote`.
 - V `objava.md` dopiši ref projekta in URL strani (gesla in ključa `service_role` nikoli).
 
 **Odvisnosti.** Nobenih. **Obseg.** Srednji.
 
 **Sprejemna merila.**
 
-- [ ] V oblaku je 16 tabel z RLS, ni uporabnikov `@klubko.test`.
-- [ ] Na produkcijskem URL delujejo registracija, ustvarjanje kluba in pridružitev s kodo; osvežitev na globoki povezavi ne vrne 404.
-- [ ] Vsak PR dobi predogled na Vercelu; ključ `service_role` ni na Vercelu ne v repozitoriju.
+- [x] V oblaku je 16 tabel z RLS, ni uporabnikov `@klubko.test`.
+- [x] Na produkcijskem URL delujejo registracija, ustvarjanje kluba in pridružitev s kodo; osvežitev na globoki povezavi ne vrne 404.
+- [x] Vsak PR dobi predogled na Vercelu; ključ `service_role` ni na Vercelu ne v repozitoriju.
 
 ### INF-3 – E-pošta: lastni SMTP, slovenske predloge, nastavitve prijave _(naredi vodja projekta)_
 
@@ -103,7 +107,7 @@ projekta. Brez lastnega SMTP se pravi uporabniki ne morejo registrirati ne ponas
   zahtevata domeno s SPF/DKIM) → Supabase → Authentication → Emails → SMTP Settings.
 - Slovenske predloge (vikanje): Confirm signup, Reset password, Change email; povezava ostane
   `{{ .ConfirmationURL }}`.
-- Auth: Confirm email vklopljeno, najmanj 8 znakov gesla, pregled omejitev pošiljanja.
+- Auth: **vklopi** Confirm email (zdaj je izklopljen, ker ni SMTP), najmanj 8 znakov gesla, pregled omejitev pošiljanja.
 - Zapis v `objava.md` (brez gesel).
 
 **Odvisnosti.** INF-2. **Obseg.** Majhen.
@@ -733,13 +737,13 @@ pokriti, da moduli ne pokvarijo obstoječih pravil.
 Kritična pot: **SKU-1 → KOL-1 → (UDE, PRI-1, KOL-2) → DOM-1 → KAK-2 → OBJ-1**. KOL-1 naj bo združen
 čim prej – nanj čaka največ nalog.
 
-| Faza              | Naloge (v isti fazi tečejo vzporedno)                                              |
-| ----------------- | ---------------------------------------------------------------------------------- |
-| **0 – takoj**     | INF-1, SKU-1, KAK-1, OBV-1, NAP-1, KLU-1, KLU-2, PRO-1, PRI-2; vodja: INF-2, INF-4 |
-| **1 – po SKU-1**  | KOL-1 (prednost), RAC-1, NAP-2, OBV-2 (po OBV-1), PRA-1; vodja: INF-3              |
-| **2 – po KOL-1**  | KOL-2, KOL-3, UDE-1, UDE-2, PRI-1, RAC-2, RAC-3 (po KLU-2), PRO-2 (po INF-2)       |
-| **3**             | OBV-3 (po OBV-2 in APK iz INF-4), DOM-1 (po KOL-1, RAC-1, PRI-2)                   |
-| **4 – zaključek** | KAK-2, nato OBJ-1                                                                  |
+| Faza              | Naloge (v isti fazi tečejo vzporedno)                                                  |
+| ----------------- | -------------------------------------------------------------------------------------- |
+| **0 – takoj**     | INF-1, SKU-1, KAK-1, OBV-1, NAP-1, KLU-1, KLU-2, PRO-1, PRI-2; vodja: INF-4 (INF-2 ✅) |
+| **1 – po SKU-1**  | KOL-1 (prednost), RAC-1, NAP-2, OBV-2 (po OBV-1), PRA-1; vodja: INF-3                  |
+| **2 – po KOL-1**  | KOL-2, KOL-3, UDE-1, UDE-2, PRI-1, RAC-2, RAC-3 (po KLU-2), PRO-2 (po INF-2)           |
+| **3**             | OBV-3 (po OBV-2 in APK iz INF-4), DOM-1 (po KOL-1, RAC-1, PRI-2)                       |
+| **4 – zaključek** | KAK-2, nato OBJ-1                                                                      |
 
 Pri vzporednem delu:
 
@@ -751,7 +755,8 @@ Pri vzporednem delu:
 
 ## Razdelitev med 5 ljudi
 
-Vodja projekta naredi INF-2, INF-3 in INF-4, je skrbnik baze (`db push`) in pregleduje PR-je z migracijami.
+Vodja projekta (Anel) naredi INF-2 (✅ narejeno), INF-3 in INF-4, je skrbnik baze
+(`npx supabase db push --remote`) in pregleduje PR-je z migracijami.
 Ostalo je razdeljeno med pet članov: skupaj 43 točk, 8–9 na osebo, vsak s svojim področjem.
 
 | Oseba | Področje                                   | Naloge                                   | Točke |

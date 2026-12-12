@@ -3,6 +3,20 @@
 Kako spletno različico Klubka objavimo na **Vercel** z bazo v **Supabase** v oblaku (regija Frankfurt).
 Postopek je enkraten; kasneje se ob vsakem pushu na `main` objavi samodejno.
 
+## Produkcija
+
+| Kaj                        | Vrednost                                                                                   |
+| -------------------------- | ------------------------------------------------------------------------------------------ |
+| Spletna stran              | [https://klubko-si.vercel.app](https://klubko-si.vercel.app)                               |
+| Projekt Supabase (ref)     | `hebmynjbbrasybcsowdb` – Central EU (Frankfurt)                                            |
+| `EXPO_PUBLIC_SUPABASE_URL` | `https://hebmynjbbrasybcsowdb.supabase.co`                                                 |
+| Skrbnik baze               | **Anel** – po vsakem združenem PR-ju z migracijo izvede `npx supabase db push --remote`    |
+| Potrjevanje e-pošte        | zaenkrat **izklopljeno** (ni lastnega SMTP, glej [korak 4](#4-nastavitve-auth-v-supabase)) |
+
+Ref projekta, URL in javni ključ niso skrivnosti (vidni so v vsaki zgrajeni strani). **Gesla baze in
+ključa `service_role` ne zapisuj nikamor** – ne v repozitorij, ne na Vercel, ne v klepet; hrani ju samo
+skrbnik baze v upravitelju gesel.
+
 ```
 brskalnik ──► Vercel (statične datoteke iz dist/)
     │
@@ -18,7 +32,7 @@ vse podatke ščiti RLS v Supabase. Nastavitvi sta samo dve:
 | `EXPO_PUBLIC_SUPABASE_ANON_KEY` | javni ključ (Publishable key / anon key) |
 
 > **Seed in testni uporabniki (`@klubko.test`, geslo `Klubko123!`) nikoli ne gredo v produkcijo.**
-> `supabase db push` seeda ne pošlje; nikoli ne uporabi `--include-seed` in nikoli ne poženi `seed.sql`
+> `supabase db push --remote` seeda ne pošlje; nikoli ne uporabi `--include-seed` in nikoli ne poženi `seed.sql`
 > v produkcijski bazi.
 
 ## 1. Projekt v Supabase
@@ -31,21 +45,26 @@ vse podatke ščiti RLS v Supabase. Nastavitvi sta samo dve:
    - **Publishable key** (oz. `anon` key) → `EXPO_PUBLIC_SUPABASE_ANON_KEY`
    - Ključa `service_role` / **secret** ne kopiraj nikamor v aplikacijo ali na Vercel – obide vsa pravila RLS.
 
-## 2. Shema baze (`supabase db push`)
+## 2. Shema baze (`supabase db push --remote`)
 
 Na svojem računalniku, v mapi projekta:
 
 ```bash
-npx supabase login                               # odpre brskalnik za prijavo v Supabase
-npx supabase link --project-ref <ref-projekta>   # ref je del URL-ja: https://<ref>.supabase.co
-npx supabase db push --dry-run                   # pokaže, katere migracije bi se izvedle
-npx supabase db push                             # izvede jih v oblaku
+npx supabase login                                    # odpre brskalnik za prijavo v Supabase
+npx supabase link --project-ref hebmynjbbrasybcsowdb  # ref je del URL-ja: https://<ref>.supabase.co
+npx supabase db push --remote --dry-run               # pokaže, katere migracije bi se izvedle
+npx supabase db push --remote                         # izvede jih v oblaku
 ```
 
+- Zastavica **`--remote` je obvezna**: naša različica CLI brez nje cilja **lokalno** bazo (Docker), ne
+  oblaka. Pri `--dry-run` preveri, da izpis omenja projekt v oblaku.
+- `link` gesla baze ni zahteval (CLI se poveže prek prijave iz `supabase login`). Če ga kdaj zahteva,
+  ga vpiši samo v terminal – ne v datoteko.
 - `db push` izvede samo migracije iz `supabase/migrations`, ki v oblaku še niso bile izvedene.
   Seeda ne izvede.
-- Ko kasneje kdo doda migracijo (in se PR združi v `main`), jo v oblak pošlje en dogovorjeni član ekipe
-  z istim `npx supabase db push`. Baze v oblaku nikoli ne spreminjaj ročno v Studiu.
+- **Skrbnik baze je Anel.** Ko se PR z migracijo združi v `main`, posodobi svoj `main` in izvede
+  `npx supabase db push --remote --dry-run`, nato `npx supabase db push --remote`. Ostali člani ekipe
+  migracij v oblak ne pošiljajo. Baze v oblaku nikoli ne spreminjaj ročno v Studiu.
 - `npx supabase config push` **ne uporabljaj** – v oblak bi prepisal lokalne nastavitve iz
   `supabase/config.jsonc` (npr. Site URL `http://localhost:8081` in izklopljeno potrjevanje e-pošte).
   Nastavitve Auth urejamo v nadzorni plošči (korak 4).
@@ -61,9 +80,11 @@ uporabnika.
    - `outputDirectory`: `dist`
    - `rewrites`: vsak naslov, ki ni obstoječa datoteka, vrne `index.html`. Brez tega bi osvežitev strani
      na npr. `/admin/teams` vrnila 404, ker taka datoteka ne obstaja – zaslone izbira Expo Router v brskalniku.
-3. **Environment Variables:** dodaj obe spremenljivki iz tabele zgoraj za okolji **Production** in
-   **Preview**.
-4. **Deploy.** Dobiš naslov, npr. `https://klubko.vercel.app`.
+3. **Spremenljivke okolja:** dodaj obe spremenljivki iz tabele zgoraj. V novejšem Vercelu so pod
+   **Settings → Environments → Production** (enako za **Preview**, da delujejo predogledi PR-jev).
+   - Tip spremenljivke mora biti **Config**, ne **Secret** – pri tipu Secret Vercel javi napako. Vrednosti
+     `EXPO_PUBLIC_…` niso skrivnost, ker se vgradijo v javni JavaScript.
+4. **Deploy.** Naš naslov je `https://klubko-si.vercel.app`.
 
 Vrednosti `EXPO_PUBLIC_…` se ob gradnji **vgradijo v JavaScript**. Ko spremenljivko na Vercelu spremeniš,
 moraš projekt zgraditi znova (**Deployments → … → Redeploy**). Če spremenljivki manjkata, se stran naloži
@@ -76,17 +97,20 @@ Lokalno gradnjo preizkusiš z `npm run build:web` – vanjo se vgradijo vrednost
 
 **Authentication → URL Configuration:**
 
-- **Site URL:** `https://klubko.vercel.app` (tvoj naslov z Vercela, brez poševnice na koncu)
+- **Site URL:** `https://klubko-si.vercel.app` (brez poševnice na koncu)
 - **Redirect URLs** (vsak v svojo vrstico):
-  - `https://klubko.vercel.app/**` – povezave iz e-pošte (potrditev računa, novo geslo) vodijo na
+  - `https://klubko-si.vercel.app/**` – povezave iz e-pošte (potrditev računa, novo geslo) vodijo na
     `/auth/callback`; aplikacija naslov sestavi iz domene, na kateri teče
-  - `https://*-<ime-ekipe>.vercel.app/**` – predogledne objave (Preview) posameznih PR-jev
-  - `klubko://**` – mobilna aplikacija (shema iz `app.json`), ko jo bomo izdali
+  - `https://klubko-*-anel-s-projects1.vercel.app/**` – predogledne objave (Preview) posameznih PR-jev
+  - `klubko://**` – mobilna aplikacija (shema iz `app.json`)
   - lastna domena, če jo kasneje dodaš (npr. `https://app.klubko.si/**`)
 
 **Authentication → Sign In / Providers → Email:**
 
-- **Confirm email:** vklopljeno (privzeto) – uporabnik mora potrditi e-pošto.
+- **Confirm email:** zaenkrat **izklopljeno**. Vgrajeni e-poštni strežnik Supabase pošilja samo članom
+  ekipe v Supabase in le nekaj sporočil na uro, zato se drugi ne bi mogli registrirati. Uporabnik je po
+  registraciji takoj prijavljen. Ko bo nastavljen lastni SMTP (INF-3, seznam
+  [Pred javno objavo](#pred-javno-objavo)), potrjevanje **vklopi**.
 - **Minimum password length:** 8 (enako kot preverja aplikacija).
 
 E-poštne predloge (**Authentication → Emails**) prevedi v slovenščino; povezava v njih naj ostane
@@ -94,11 +118,13 @@ E-poštne predloge (**Authentication → Emails**) prevedi v slovenščino; pove
 
 ## 5. Preverjanje po objavi
 
-1. Odpri naslov z Vercela, registriraj nov račun s pravim e-naslovom in ga potrdi prek povezave v e-pošti.
+1. Odpri `https://klubko-si.vercel.app` in registriraj nov račun (dokler je potrjevanje e-pošte
+   izklopljeno, si takoj prijavljen; ko ga vklopimo, račun potrdi prek povezave v e-pošti).
 2. Ustvari klub (postaneš admin), v **Več** prepiši kodo za trenerje.
 3. V drugem brskalniku (ali zasebnem oknu) registriraj drug račun in se pridruži s kodo.
 4. Preveri, da vsak vidi samo svoje; osveži stran na globoki povezavi (npr. `/admin/teams`) – ne sme biti 404.
-5. Pozabljeno geslo: povezava iz e-pošte mora odpreti zaslon za novo geslo na tvoji domeni.
+5. Pozabljeno geslo: povezava iz e-pošte mora odpreti zaslon za novo geslo na `klubko-si.vercel.app`
+   (brez lastnega SMTP pride e-pošta samo na naslove članov ekipe v Supabase).
 
 ## Pred javno objavo
 
@@ -107,7 +133,8 @@ mora biti izpolnjeno vse spodaj.
 
 - [ ] **Lastni SMTP.** Vgrajeni e-poštni strežnik Supabase je samo za preizkus: pošlje le nekaj sporočil na
       uro in samo na naslove članov ekipe v Supabase. V **Authentication → Emails → SMTP Settings** nastavi
-      ponudnika (npr. Resend, Postmark, Brevo) z lastno domeno pošiljatelja (SPF, DKIM).
+      ponudnika (npr. Resend, Postmark, Brevo) z lastno domeno pošiljatelja (SPF, DKIM). Nato vklopi
+      **Confirm email** (zdaj je izklopljen, glej korak 4).
 - [ ] **Politika zasebnosti.** Javna stran, ki pove, katere podatke zbiramo (imena, e-pošta, telefon,
       podatki o otrocih, prisotnost, rezultati, računi), zakaj, kako dolgo jih hranimo, kdo jih obdeluje
       (Supabase, Vercel, ponudnik SMTP) in kako uporabnik uveljavlja pravice po GDPR. Povezava na
