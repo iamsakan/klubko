@@ -10,6 +10,7 @@ export interface EmptyStateProps {
   title: string;
   message?: string;
   actionLabel?: string; // npr. "Dodaj igralca"
+  actionIcon?: IconName; // ikona gumba (privzeto "+")
   onAction?: () => void;
 }
 
@@ -19,6 +20,7 @@ export function EmptyState({
   title,
   message,
   actionLabel,
+  actionIcon = 'add',
   onAction,
 }: EmptyStateProps) {
   return (
@@ -34,7 +36,7 @@ export function EmptyState({
           {message}
         </Text>
       ) : null}
-      {actionLabel && onAction ? <Button label={actionLabel} icon="add" onPress={onAction} /> : null}
+      {actionLabel && onAction ? <Button label={actionLabel} icon={actionIcon} onPress={onAction} /> : null}
     </View>
   );
 }

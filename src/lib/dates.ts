@@ -34,3 +34,13 @@ export function age(iso: string): number {
   const hadBirthday = now.getMonth() + 1 > month || (now.getMonth() + 1 === month && now.getDate() >= day);
   return now.getFullYear() - year - (hadBirthday ? 0 : 1);
 }
+
+// Starost z besedo v pravi obliki: 1 leto, 2 leti, 3 leta, 4 leta, 5 let, 11 let, 21 let ...
+export function ageLabel(iso: string): string {
+  const years = age(iso);
+  const lastTwo = years % 100;
+  if (lastTwo === 1) return `${years} leto`;
+  if (lastTwo === 2) return `${years} leti`;
+  if (lastTwo === 3 || lastTwo === 4) return `${years} leta`;
+  return `${years} let`;
+}

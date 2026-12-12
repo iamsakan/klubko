@@ -11,11 +11,20 @@ export interface CardProps {
   // gumb znotraj gumba je na webu neveljaven HTML in ga bralnik zaslona ne doseže.
   actions?: ReactNode;
   padded?: boolean; // false = brez notranjega roba (npr. ko so v kartici vrstice ListItem)
+  hero?: boolean; // temno zelena kartica za glavo zaslona (ekipa, igralec); besedilo v njej: colors.onHero
   style?: StyleProp<ViewStyle>;
 }
 
 // Temna kartica z zaobljenimi robovi in tanko obrobo.
-export function Card({ children, onPress, accessibilityLabel, actions, padded = true, style }: CardProps) {
+export function Card({
+  children,
+  onPress,
+  accessibilityLabel,
+  actions,
+  padded = true,
+  hero = false,
+  style,
+}: CardProps) {
   const padding = padded ? spacing.lg : 0;
 
   const content = onPress ? (
@@ -32,7 +41,7 @@ export function Card({ children, onPress, accessibilityLabel, actions, padded = 
   );
 
   return (
-    <View style={[styles.card, actions ? styles.row : null, style]}>
+    <View style={[styles.card, hero ? styles.hero : null, actions ? styles.row : null, style]}>
       {content}
       {actions ? <View style={styles.actions}>{actions}</View> : null}
     </View>
@@ -47,6 +56,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border, // v temni temi kartico loči obroba (senca na temnem ozadju ni vidna)
     overflow: 'hidden',
   },
+  hero: { backgroundColor: colors.hero, borderColor: colors.hero },
   row: { flexDirection: 'row', alignItems: 'center' },
   flex: { flexGrow: 1, flexShrink: 1 },
   actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingRight: spacing.md },

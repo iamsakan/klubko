@@ -10,6 +10,10 @@ import { supabase } from '@/lib/supabase';
 
 import type { PlayerInput, TeamInput } from './schemas';
 
+// Ali je besedilo veljaven id (uuid)? Id pride iz URL-ja (npr. /admin/teams/<id>), kamor lahko
+// kdo vpiše karkoli – baza bi za neveljaven uuid vrnila napako namesto "ni najdeno".
+const isUuid = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+
 // -------------------------------------------------------------------------------------
 // Ekipe
 // -------------------------------------------------------------------------------------
@@ -29,6 +33,7 @@ export type TeamSummary = Awaited<ReturnType<typeof fetchTeams>>[number];
 
 // Ena ekipa z njenimi trenerji. null = ekipa ne obstaja ali je uporabnik ne sme videti (RLS).
 export async function fetchTeam(teamId: string) {
+  if (!isUuid(teamId)) return null;
   const { data, error } = await supabase
     .from('teams')
     .select('id, club_id, name, age_group, color, coaches:team_coaches(user_id, profile:profiles(full_name))')
@@ -104,6 +109,7 @@ const PLAYER_FIELDS =
 
 // Igralci kluba, ki jih uporabnik sme videti; s teamId samo igralci te ekipe.
 export async function fetchPlayers(clubId: string, teamId?: string) {
+  if (teamId && !isUuid(teamId)) return [];
   let query = supabase.from('players').select(PLAYER_FIELDS).eq('club_id', clubId);
   if (teamId) query = query.eq('team_id', teamId);
   const { data, error } = await query.order('last_name').order('first_name');
@@ -128,6 +134,7 @@ export async function fetchMyChildren(clubId: string, userId: string) {
 // En igralec z ekipo in starši. null = ne obstaja ali ga uporabnik ne sme videti (RLS).
 // Starš med "guardians" vidi samo sebe (RLS na player_guardians).
 export async function fetchPlayer(playerId: string) {
+  if (!isUuid(playerId)) return null;
   const { data, error } = await supabase
     .from('players')
     .select(

@@ -20,7 +20,7 @@ export function PlayerRow({
       subtitle={subtitle}
       leading={<Avatar name={name} size={40} />}
       onPress={onPress}
-      trailing={player.jersey_number !== null ? <Badge label={`#${player.jersey_number}`} /> : undefined}
+      detail={player.jersey_number !== null ? <Badge label={`#${player.jersey_number}`} /> : undefined}
     />
   );
 }

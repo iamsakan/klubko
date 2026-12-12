@@ -10,13 +10,14 @@ export interface ListItemProps {
   subtitle?: string;
   icon?: IconName; // ikona v zelenem kvadratku na levi
   leading?: ReactNode; // namesto ikone poljuben element na levi (npr. številka dresa)
+  detail?: ReactNode; // vsebina na desni ZNOTRAJ vrstice, ki ni dejanje (npr. značka "#7")
   onPress?: () => void; // klikljiva vrstica dobi puščico › na desni
   // Dejanja na desni (npr. IconButton za brisanje). So POLEG klikljive vrstice, nikoli v njej.
   trailing?: ReactNode;
 }
 
 // Vrstica seznama. Več vrstic damo v <Card padded={false}> in mednje <Divider />.
-export function ListItem({ title, subtitle, icon, leading, onPress, trailing }: ListItemProps) {
+export function ListItem({ title, subtitle, icon, leading, detail, onPress, trailing }: ListItemProps) {
   const content = (
     <>
       {leading ??
@@ -35,6 +36,7 @@ export function ListItem({ title, subtitle, icon, leading, onPress, trailing }: 
           </Text>
         ) : null}
       </View>
+      {detail ? <View style={styles.detail}>{detail}</View> : null}
       {onPress ? <Icon name="chevron-forward" size={18} color={colors.textSubtle} /> : null}
     </>
   );
@@ -97,6 +99,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   texts: { flex: 1, gap: 2 },
+  detail: { justifyContent: 'center' },
   outer: { flexDirection: 'row', alignItems: 'center' },
   trailing: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingRight: spacing.md },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border, marginLeft: 64 },
