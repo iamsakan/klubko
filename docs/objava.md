@@ -124,6 +124,30 @@ E-poštne predloge (**Authentication → Emails**) prevedi v slovenščino; pove
 5. Pozabljeno geslo: povezava iz e-pošte mora odpreti zaslon za novo geslo na `klubko-si.vercel.app`
    (vgrajeni e-poštni strežnik Supabase pošilja samo na naslove članov ekipe v Supabase).
 
+## Brisanje uporabniškega računa
+
+Funkcija `supabase/functions/delete-account` preveri prijavo in izbriše samo račun klicatelja.
+Uporablja strežniško spremenljivko `SUPABASE_SERVICE_ROLE_KEY`, ki jo zagotovi Supabase.
+Ključa ne kopirajte v aplikacijo, Vercel ali repozitorij.
+
+**Lokalno** zaženite `npm run db:start`, nato v ločenem terminalu
+`npx supabase functions serve delete-account`. Aplikacija naj uporablja lokalni Supabase.
+Če Docker na sistemu s SELinux javi `failed to determine entrypoint`, preverite, ali ima
+vsebnik dovoljenje za branje mape `supabase/functions`.
+
+**V oblaku** naj skrbnik po povezavi s ciljnim projektom izvede
+`npx supabase functions deploy delete-account`. Funkcija se namešča ločeno od aplikacije na Vercelu.
+
+**Preizkus** ponovite lokalno in po namestitvi v oblaku. Uporabite samo začasne račune in testni klub.
+
+1. Kot edini član vodstva testnega kluba v »Več« izberite »Izbriši račun« in vpišite
+   `IZBRIŠI`. Brisanje mora biti zavrnjeno, prijava pa mora ostati aktivna.
+2. S testnim računom starša, povezanim s testnim igralcem, najprej prekličite brisanje.
+   Nato ponovite postopek in potrdite izbris. Aplikacija vas mora odjaviti.
+3. Preverite, da prijava s starimi podatki ne uspe. V Supabase preverite, da ni več uporabnika,
+   profila, članstev in povezav z otroki, igralec pa ostane. Račun brez članstva lahko
+   izbrišete tudi na uvodnem zaslonu.
+
 ## Pred javno objavo
 
 Zgornji koraki zadoščajo za preizkus v ekipi. Preden aplikacijo uporabljajo pravi klubi, starši in otroci,
@@ -136,9 +160,8 @@ mora biti izpolnjeno vse spodaj.
 - [ ] **Privolitev staršev.** Aplikacija hrani podatke o mladoletnih. Klub mora imeti pravno podlago
       (praviloma privolitev staršev) za vnos otrokovih podatkov; ob registraciji starša in ob dodajanju
       igralca to jasno zapiši. Dogovor (pogodba o obdelavi) med nami in klubom.
-- [ ] **Brisanje računa.** Uporabnik mora sam izbrisati svoj račun in podatke (GDPR; za objavo v App Store
-      in Google Play je to obvezno). Še ni narejeno – potrebna je funkcija v bazi ali Edge Function, ki
-      izbriše uporabnika iz `auth.users` (ostalo se izbriše prek `on delete cascade`).
+- [ ] **Brisanje računa.** Namestite in z začasnim računom preverite
+      [funkcijo delete-account](#brisanje-uporabniškega-računa) v ciljnem projektu.
 - [ ] **Pregled RLS.**
   - `npm run db:test` gre skozi; za vsak modul obstaja test, da tuja vloga ne vidi tujih podatkov.
   - V Supabase **Advisors → Security Advisor** ni opozoril.

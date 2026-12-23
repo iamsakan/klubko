@@ -111,3 +111,13 @@ export function authErrorMessage(error: unknown): string {
   if (e?.message?.includes('fetch')) return 'Ni povezave s strežnikom.';
   return 'Prišlo je do napake. Poskusite znova.';
 }
+
+// Funkcija prepozna uporabnika po seji, zato ID-ja ne pošiljamo.
+export async function deleteAccount() {
+  const { data, error } = await supabase.functions.invoke('delete-account', { method: 'POST' });
+  if (error?.context?.status === 409) {
+    throw { code: 'last_admin' };
+  }
+  if (error) throw error;
+  if (data?.code !== 'deleted') throw new Error('delete_failed');
+}

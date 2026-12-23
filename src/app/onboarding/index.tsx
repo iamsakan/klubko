@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { useAuth } from '@/features/auth/AuthProvider';
+import { DeleteAccountButton } from '@/features/auth/DeleteAccountButton';
 import { Button, Card, colors, Icon, Screen, spacing, Text, type IconName } from '@/ui';
 
 // Prvi zaslon po registraciji: ustvari klub (vodstvo) ali se pridruži s kodo (trener, starš).
@@ -32,6 +33,7 @@ export default function OnboardingWelcome() {
           <Button label="Nazaj" variant="secondary" onPress={() => router.replace('/')} />
         ) : null}
         <Button label="Odjava" variant="ghost" onPress={signOut} />
+        {memberships.length === 0 ? <DeleteAccountButton /> : null}
       </View>
     </Screen>
   );
