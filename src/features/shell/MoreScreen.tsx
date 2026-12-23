@@ -3,6 +3,7 @@ import { Fragment } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useAuth } from '@/features/auth/AuthProvider';
+import { DeleteAccountButton } from '@/features/auth/DeleteAccountButton';
 import { JoinCodesCard } from '@/features/clubs/JoinCodesCard';
 import { isStaff, ROLE_LABELS } from '@/lib/roles';
 import {
@@ -81,6 +82,7 @@ export function MoreScreen() {
       </Card>
 
       <Button label="Odjava" variant="secondary" icon="log-out-outline" onPress={signOut} />
+      <DeleteAccountButton />
     </Screen>
   );
 }
