@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { errorMessage } from '@/lib/errors';
 import { responseBadge } from '@/lib/labels';
@@ -13,17 +13,18 @@ export function ResponseForm({
   player,
   closed,
   onSubmit,
-  submitting,
+  pendingComing,
   error,
   saved,
 }: {
   player: ReturnType<typeof roster>[number];
   closed: boolean;
   onSubmit: (input: ResponseInput) => void;
-  submitting: boolean;
+  pendingComing: boolean | undefined;
   error: unknown;
   saved: boolean;
 }) {
+  const submitting = pendingComing !== undefined;
   const [draft, setDraft] = useState<string>();
   const [reasonError, setReasonError] = useState<string>();
   const reason = draft ?? player.answer?.reason ?? '';
@@ -33,7 +34,7 @@ export function ResponseForm({
     if (result.data) onSubmit(result.data);
   }
   return (
-    <View style={{ gap: spacing.md }}>
+    <View style={styles.content}>
       <Text variant="bodyStrong">{player.name}</Text>
       <Badge {...responseBadge(player.answer?.coming)} />
       <TextField
@@ -49,7 +50,7 @@ export function ResponseForm({
       ) : saved && reason === (player.answer?.reason ?? '') ? (
         <Notice tone="success" text="Odgovor je shranjen." />
       ) : null}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+      <View style={styles.row}>
         {[true, false].map((coming) => (
           <Button
             key={String(coming)}
@@ -57,7 +58,7 @@ export function ResponseForm({
             size="lg"
             label={responseBadge(coming).label}
             disabled={closed || submitting}
-            loading={submitting}
+            loading={pendingComing === coming}
             onPress={() => submit(coming)}
           />
         ))}
@@ -65,3 +66,8 @@ export function ResponseForm({
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  content: { gap: spacing.md },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+});
