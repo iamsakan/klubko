@@ -276,6 +276,9 @@ Pravila preverjata `npm run db:test` (pgTAP, [supabase/tests/database](../supaba
 
 ## Znane omejitve
 
+- **Rok za odgovor o udeležbi** preverja aplikacija po uri naprave in zadnjih podatkih o odpovedi.
+  Neposreden zapis v bazo je mogoč tudi po začetku ali odpovedi dogodka.
+
 - **En igralec = ena ekipa.** Igralec ima en stolpec `players.team_id`, zato je lahko hkrati samo v eni
   ekipi (npr. ne more igrati za U12 in še za U14). Za mladinske klube to praviloma zadošča in močno
   poenostavi poizvedbe in RLS. Če bi to kdaj potrebovali, bi `team_id` zamenjali z vezno tabelo
