@@ -2,6 +2,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Fragment } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { PlayerAttendance } from '@/features/attendance/components';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { ageLabel, formatDate } from '@/lib/dates';
 import { errorMessage } from '@/lib/errors';
@@ -148,6 +149,8 @@ export function PlayerScreen() {
       ) : null}
 
       {/* Napredek: zaslon progress.tsx v mapi igralca (pripravi ga modul Napredek igralcev) */}
+      <PlayerAttendance playerId={data.id} />
+
       <SectionTitle title="Napredek" />
       <Card padded={false}>
         <ListItem
