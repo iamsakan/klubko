@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { isPast } from '@/lib/dates';
 import { responseBadge } from '@/lib/labels';
@@ -26,7 +26,7 @@ function ChildResponse({
         key={player.answer?.reason}
         player={player}
         closed={closed}
-        submitting={mutation.isPending}
+        pendingComing={mutation.isPending ? mutation.variables.coming : undefined}
         error={mutation.error}
         saved={mutation.isSuccess}
         onSubmit={(input) => {
@@ -82,24 +82,26 @@ export function ResponseSummary({ event }: { event: ResponseEvent }) {
       </StatGrid>
       <Card>
         {players.map(({ id, name, answer }, index) => (
-          <View key={id} style={{ gap: spacing.sm }}>
+          <View key={id} style={styles.content}>
             {index > 0 ? <Divider /> : null}
-            <View
-              style={{
-                flexDirection: 'row',
-                flexWrap: 'wrap',
-                gap: spacing.sm,
-                justifyContent: 'space-between',
-              }}
-            >
+            <View style={styles.row}>
               <Text variant="bodyStrong">{name}</Text>
               <Badge {...responseBadge(answer?.coming)} />
             </View>
             {answer?.reason ? <Text>{answer.reason}</Text> : null}
-            <View style={{ height: spacing.xs }} />
           </View>
         ))}
       </Card>
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  content: { gap: spacing.sm, paddingBottom: spacing.xs },
+  row: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+    justifyContent: 'space-between',
+  },
+});

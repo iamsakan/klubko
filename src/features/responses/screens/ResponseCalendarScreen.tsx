@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { useAuth } from '@/features/auth/AuthProvider';
 import { formatDateTime } from '@/lib/dates';
@@ -36,9 +36,9 @@ export function ResponseCalendarScreen({ upcoming = false }: { upcoming?: boolea
         />
       ) : (
         query.data.map((event) => (
-          <View key={event.id} style={{ gap: spacing.sm }}>
+          <View key={event.id} style={styles.content}>
             <Card onPress={() => router.push(`/${role}/calendar/${event.id}`)}>
-              <View style={{ gap: spacing.sm }}>
+              <View style={styles.content}>
                 <Text variant="heading">{event.title}</Text>
                 <Text>
                   {event.team.name} · {formatDateTime(event.starts_at)}
@@ -46,10 +46,7 @@ export function ResponseCalendarScreen({ upcoming = false }: { upcoming?: boolea
                 {event.cancelled ? <Badge tone="danger" label="Odpovedano" /> : null}
                 {role === 'stars' && !upcoming
                   ? roster(event).map((player) => (
-                      <View
-                        key={player.id}
-                        style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}
-                      >
+                      <View key={player.id} style={styles.row}>
                         <Text>{player.name}</Text>
                         <Badge {...responseBadge(player.answer?.coming)} />
                       </View>
@@ -64,3 +61,8 @@ export function ResponseCalendarScreen({ upcoming = false }: { upcoming?: boolea
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  content: { gap: spacing.sm },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+});

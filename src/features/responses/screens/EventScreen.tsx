@@ -1,5 +1,5 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { useAuth } from '@/features/auth/AuthProvider';
 import { formatDateTime } from '@/lib/dates';
@@ -42,14 +42,14 @@ export function EventScreen() {
       ) : (
         <>
           <Card hero>
-            <View style={{ gap: spacing.sm }}>
+            <View style={styles.content}>
               <Text color={colors.onHero} variant="heading">
                 {event.title}
               </Text>
-              <Text color={colors.onHero}>
+              <Text color={colors.heroMuted}>
                 {event.team.name} · {formatDateTime(event.starts_at)}
               </Text>
-              {event.location ? <Text color={colors.onHero}>{event.location}</Text> : null}
+              {event.location ? <Text color={colors.heroMuted}>{event.location}</Text> : null}
             </View>
           </Card>
           <SectionTitle title="Udeležba" />
@@ -71,3 +71,5 @@ export function EventScreen() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({ content: { gap: spacing.sm } });
