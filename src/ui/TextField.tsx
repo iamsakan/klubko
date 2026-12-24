@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   Platform,
   Pressable,
@@ -18,6 +18,7 @@ export interface TextFieldProps extends TextInputProps {
   error?: string; // rdeče sporočilo pod poljem (npr. iz Zod validacije)
   hint?: string; // sivo pomožno besedilo pod poljem
   icon?: IconName; // ikona na levi, npr. 'mail-outline'
+  right?: ReactNode; // element na desni v polju (npr. gumb za koledar)
   password?: boolean; // skrije vnos + gumb z očesom za prikaz gesla
 }
 
@@ -28,7 +29,17 @@ const noBrowserOutline = (Platform.OS === 'web' ? { outlineStyle: 'none' } : {})
 
 // Vnosno polje z oznako nad njim. Vse ostale lastnosti (value, onChangeText, keyboardType …)
 // gredo naprej v React Native TextInput.
-export function TextField({ label, error, hint, icon, password, multiline, style, ...rest }: TextFieldProps) {
+export function TextField({
+  label,
+  error,
+  hint,
+  icon,
+  right,
+  password,
+  multiline,
+  style,
+  ...rest
+}: TextFieldProps) {
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(true);
 
@@ -80,6 +91,7 @@ export function TextField({ label, error, hint, icon, password, multiline, style
             <Icon name={hidden ? 'eye-outline' : 'eye-off-outline'} size={20} color={colors.textMuted} />
           </Pressable>
         ) : null}
+        {right}
       </View>
       {error ? (
         <View style={styles.errorRow} accessibilityLiveRegion="polite">

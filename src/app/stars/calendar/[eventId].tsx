@@ -1,1 +1,1 @@
-export { EventScreen as default } from '@/features/responses/screens';
+export { EventScreen as default } from '@/features/events/screens';

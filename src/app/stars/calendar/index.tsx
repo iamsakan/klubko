@@ -1,1 +1,1 @@
-export { ResponseCalendarScreen as default } from '@/features/responses/screens';
+export { CalendarScreen as default } from '@/features/events/screens';

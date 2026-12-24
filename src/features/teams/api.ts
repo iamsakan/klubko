@@ -19,7 +19,9 @@ import type { PlayerInput, TeamInput } from './schemas';
 export async function fetchTeams(clubId: string) {
   const { data, error } = await supabase
     .from('teams')
-    .select('id, name, age_group, color, players(count), coaches:team_coaches(profile:profiles(full_name))')
+    .select(
+      'id, name, age_group, color, players(count), coaches:team_coaches(user_id, profile:profiles(full_name))',
+    )
     .eq('club_id', clubId)
     .order('name');
   if (error) throw error;

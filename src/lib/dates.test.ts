@@ -6,6 +6,7 @@ import {
   formatRelative,
   formatTime,
   isPast,
+  monthWeeks,
   parseDate,
   parseTime,
   toLocalDate,
@@ -79,5 +80,19 @@ describe('čas dogodka', () => {
     expect(combineDateTime('2027-03-14', '17:00')).toBe('2027-03-14T16:00:00.000Z');
     expect(combineDateTime('2027-06-14', '17:00')).toBe('2027-06-14T15:00:00.000Z');
     expect(formatTime(combineDateTime('2027-10-31', '09:30'))).toBe('09:30'); // dan prehoda na zimski čas
+  });
+});
+
+describe('monthWeeks', () => {
+  it('začne s ponedeljkom in dopolni prvi in zadnji teden', () => {
+    const weeks = monthWeeks(2026, 12); // 1. 12. 2026 je torek
+    expect(weeks[0].slice(0, 2)).toEqual([null, '2026-12-01']);
+    expect(weeks).toHaveLength(5);
+    expect(weeks[4]).toEqual(['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', null, null, null]);
+  });
+
+  it('upošteva prestopno leto', () => {
+    expect(monthWeeks(2028, 2).flat().filter(Boolean)).toHaveLength(29);
+    expect(monthWeeks(2027, 2).flat().filter(Boolean)).toHaveLength(28);
   });
 });

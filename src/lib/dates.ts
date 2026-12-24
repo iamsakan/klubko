@@ -58,6 +58,17 @@ export function ageLabel(iso: string): string {
   return `${years} let`;
 }
 
+// Tedni meseca za koledar (ponedeljek prvi); month je 1–12, null = prazno polje pred 1. ali po zadnjem
+// dnevu. Primer: monthWeeks(2027, 3)[0] -> ['2027-03-01', '2027-03-02', ...]
+export function monthWeeks(year: number, month: number): (string | null)[][] {
+  const empty = (new Date(year, month - 1, 1).getDay() + 6) % 7; // getDay: 0 = nedelja
+  const count = new Date(year, month, 0).getDate(); // "0. dan" naslednjega meseca = zadnji dan tega
+  const days: (string | null)[] = Array.from({ length: empty }, () => null);
+  for (let day = 1; day <= count; day++) days.push(`${year}-${pad(month)}-${pad(day)}`);
+  while (days.length % 7 !== 0) days.push(null);
+  return Array.from({ length: days.length / 7 }, (_, week) => days.slice(week * 7, week * 7 + 7));
+}
+
 // -------------------------------------------------------------------------------------
 // Čas dogodkov (timestamptz)
 // -------------------------------------------------------------------------------------

@@ -1,31 +1,17 @@
-import { isUuid } from '@/lib/ids';
 import { supabase } from '@/lib/supabase';
 
 import type { ResponseInput } from './schemas';
 
-// RLS omeji tako seznam igralcev kot odgovore. Vključimo tudi igralce brez odgovora.
-const fields =
-  'id,title,starts_at,cancelled,location,team:teams(name,players(id,first_name,last_name)),responses:event_responses(player_id,coming,reason)';
-
-export async function fetchResponses(eventId: string, clubId: string) {
-  if (!isUuid(eventId)) return null;
-  const { data, error } = await supabase
-    .from('events')
-    .select(fields)
-    .eq('club_id', clubId)
-    .eq('id', eventId)
-    .maybeSingle();
-  if (error) throw error;
-  return data;
-}
-export type ResponseEvent = NonNullable<Awaited<ReturnType<typeof fetchResponses>>>;
-
-export async function fetchResponseEvents(clubId: string, upcoming: boolean) {
-  let query = supabase.from('events').select(fields).eq('club_id', clubId).order('starts_at');
-  if (upcoming) query = query.gt('starts_at', new Date().toISOString()).eq('cancelled', false).limit(3);
-  const { data, error } = await query;
-  if (error) throw error;
-  return data;
+// Deli dogodka, ki jih potrebuje potrjevanje udeležbe. Dogodek prebere modul events (fetchEvent);
+// RLS omeji tako seznam igralcev kot odgovore. Vključeni so tudi igralci brez odgovora.
+export interface ResponseEvent {
+  id: string;
+  title: string;
+  starts_at: string;
+  cancelled: boolean;
+  location: string | null;
+  team: { name: string; players: { id: string; first_name: string; last_name: string }[] };
+  responses: { player_id: string; coming: boolean; reason: string | null }[];
 }
 
 export async function respond(eventId: string, playerId: string, userId: string, input: ResponseInput) {

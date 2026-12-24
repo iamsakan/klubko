@@ -120,6 +120,9 @@ src/
     clubs/             ustvarjanje kluba, pridružitev, kode
     shell/             meni (stranska vrstica / spodnji zavihki), skupni sklad zaslonov, ComingSoon
     teams/             vzorčni modul Ekipe in igralci
+    events/            koledar, dogodki, domača zaslona trenerja in starša
+    responses/         potrjevanje udeležbe
+    attendance/        prisotnost
   lib/                 Supabase odjemalec, generirani tipi baze, datumi, sporočila napak
   ui/                  gradniki vmesnika (Button, Card, TextField, …) in tema (theme.ts)
 supabase/

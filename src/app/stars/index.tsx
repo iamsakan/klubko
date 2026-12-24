@@ -1,1 +1,1 @@
-export { ParentHomeScreen as default } from '@/features/responses/screens';
+export { ParentHomeScreen as default } from '@/features/events/screens';
