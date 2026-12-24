@@ -123,6 +123,7 @@ src/
     events/            koledar, dogodki, domača zaslona trenerja in starša
     responses/         potrjevanje udeležbe
     attendance/        prisotnost
+    dashboard/         pregled na domačih zaslonih (vodstvo, trener, starš)
   lib/                 Supabase odjemalec, generirani tipi baze, datumi, sporočila napak
   ui/                  gradniki vmesnika (Button, Card, TextField, …) in tema (theme.ts)
 supabase/

@@ -10,6 +10,7 @@ import {
   deleteEvent,
   fetchEvent,
   fetchEvents,
+  fetchNextEvents,
   setEventCancelled,
   updateEvent,
   type EventPeriod,
@@ -31,6 +32,15 @@ export function useEvents(period: EventPeriod, teamId?: string) {
   return useQuery({
     queryKey: ['events', 'list', club?.id, userId, period, teamId ?? 'vse', today],
     queryFn: () => fetchEvents(club!.id, { period, teamId, startOfToday: combineDateTime(today, '00:00') }),
+    enabled: !!club,
+  });
+}
+
+export function useNextEvents(limit = 5) {
+  const { club, userId } = useAuth();
+  return useQuery({
+    queryKey: ['events', 'next', club?.id, userId, limit],
+    queryFn: () => fetchNextEvents(club!.id, limit),
     enabled: !!club,
   });
 }

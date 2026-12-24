@@ -35,6 +35,19 @@ export async function fetchEvents(
   return data;
 }
 
+// Naslednji dogodki kluba, ki se še niso začeli (domači zaslon vodstva)
+export async function fetchNextEvents(clubId: string, limit: number) {
+  const { data, error } = await supabase
+    .from('events')
+    .select(EVENT_FIELDS)
+    .eq('club_id', clubId)
+    .gte('starts_at', new Date().toISOString())
+    .order('starts_at')
+    .limit(limit);
+  if (error) throw error;
+  return data;
+}
+
 // En dogodek. null = ne obstaja ali ga uporabnik ne sme videti (RLS).
 export async function fetchEvent(clubId: string, eventId: string) {
   if (!isUuid(eventId)) return null;

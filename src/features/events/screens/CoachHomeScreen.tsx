@@ -2,19 +2,24 @@ import { router } from 'expo-router';
 import { Fragment } from 'react';
 
 import { useAuth } from '@/features/auth/AuthProvider';
+import { AttendanceOverview } from '@/features/dashboard/components';
+import { useRecentAttendance } from '@/features/dashboard/hooks';
 import { formatDayHeading } from '@/lib/dates';
-import { Button, EmptyState, ErrorState, Loading, Screen, SectionTitle } from '@/ui';
+import { Button, EmptyState, ErrorState, Loading, Screen, SectionTitle, StatGrid, StatTile } from '@/ui';
 
 import { EventCard } from '../components';
-import { useEvents } from '../hooks';
+import { useEvents, useManagedTeams } from '../hooks';
 import { canManageTeam, groupByDay, splitWeek } from '../utils';
 
 const base = '/trener/calendar';
 
-// Domači zaslon trenerja: kaj ga čaka danes (z vpisom prisotnosti) in v naslednjih 7 dneh.
+// Domači zaslon trenerja: njegove ekipe, kaj ga čaka danes (z vpisom prisotnosti) in v naslednjih
+// 7 dneh ter prisotnost po ekipah.
 export function CoachHomeScreen() {
   const { profile, role, userId } = useAuth();
   const events = useEvents('upcoming');
+  const teams = useManagedTeams();
+  const attendance = useRecentAttendance();
   // samo ekipe, ki jih trenira – ekipo svojega otroka (če je trener tudi starš) najde v koledarju
   const own = (events.data ?? []).filter((event) => canManageTeam(role, userId, event.team));
   const { today, week } = splitWeek(own);
@@ -22,9 +27,23 @@ export function CoachHomeScreen() {
   return (
     <Screen
       title={`Pozdravljeni, ${profile?.full_name.split(' ')[0] ?? ''}`}
-      subtitle="Dogodki vaših ekip"
-      onRefresh={() => events.refetch()}
+      subtitle="Pregled vaših ekip"
+      onRefresh={() => Promise.all([events.refetch(), teams.refetch(), attendance.refetch()])}
     >
+      {teams.isPending ? (
+        <Loading rows={1} />
+      ) : teams.data ? (
+        <StatGrid>
+          <StatTile label="Ekipe" value={String(teams.data.length)} />
+          <StatTile
+            label="Igralci"
+            value={String(teams.data.reduce((sum, team) => sum + team.player_count, 0))}
+          />
+        </StatGrid>
+      ) : (
+        <ErrorState onRetry={() => teams.refetch()} />
+      )}
+
       {events.isPending ? (
         <Loading />
       ) : events.isError ? (
@@ -68,6 +87,14 @@ export function CoachHomeScreen() {
           ))}
         </>
       )}
+
+      {teams.data ? (
+        <AttendanceOverview
+          query={attendance}
+          items={teams.data.map((team) => ({ name: team.name, filter: { teamId: team.id } }))}
+          emptyText="Vodstvo kluba vas še ni dodalo v ekipo"
+        />
+      ) : null}
     </Screen>
   );
 }
