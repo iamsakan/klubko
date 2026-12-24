@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { useAuth } from '@/features/auth/AuthProvider';
 import { DeleteAccountButton } from '@/features/auth/DeleteAccountButton';
+import { LegalLinks } from '@/features/legal/LegalLinks';
 import { Button, Card, colors, Icon, Screen, spacing, Text, type IconName } from '@/ui';
 
 // Prvi zaslon po registraciji: ustvari klub (vodstvo) ali se pridruži s kodo (trener, starš).
@@ -34,6 +35,7 @@ export default function OnboardingWelcome() {
         ) : null}
         <Button label="Odjava" variant="ghost" onPress={signOut} />
         {memberships.length === 0 ? <DeleteAccountButton /> : null}
+        <LegalLinks />
       </View>
     </Screen>
   );

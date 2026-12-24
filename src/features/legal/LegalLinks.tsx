@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Button, spacing } from '@/ui';
 
-// Povezavi na javni strani; uporabljata ju prijava in registracija.
+// Povezavi na javni strani; na prijavi, registraciji in uvodnem zaslonu (sicer so v "Več").
 export function LegalLinks() {
   return (
     <View style={styles.links}>
