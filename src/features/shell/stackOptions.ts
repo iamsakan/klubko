@@ -5,7 +5,7 @@ import { colors } from '@/ui';
 
 // Nastavitve za sklad zaslonov (Stack) znotraj zavihka ali uvajanja: prvi zaslon brez glave,
 // naslednji (npr. podrobnosti igralca) z glavo in puščico nazaj. Glava je temna kot ozadje.
-export const stackScreenOptions: ComponentProps<typeof Stack>['screenOptions'] = {
+export const stackScreenOptions = {
   headerShown: true,
   headerBackTitle: 'Nazaj',
   headerShadowVisible: false,
@@ -14,4 +14,4 @@ export const stackScreenOptions: ComponentProps<typeof Stack>['screenOptions'] =
   headerTitleStyle: { fontWeight: '700' },
   contentStyle: { backgroundColor: colors.background },
   title: '',
-};
+} satisfies ComponentProps<typeof Stack>['screenOptions'];

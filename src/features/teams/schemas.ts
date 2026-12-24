@@ -50,6 +50,11 @@ export const playerSchema = z.object({
     .refine((text) => text === '' || /^\d{1,3}$/.test(text), 'Številka od 0 do 999')
     .transform((text) => (text === '' ? null : Number(text))),
   teamId: z.string().nullable(), // null = brez ekipe (sme samo admin)
+  guardianConsent: z.boolean(), // klub potrjuje privolitev staršev; false = ne spreminjaj zapisa
+});
+// Pri novem igralcu je potrditev obvezna. Obstoječi igralci so lahko brez nje (dodani pred uvedbo).
+export const newPlayerSchema = playerSchema.extend({
+  guardianConsent: z.boolean().refine((v) => v, 'Brez privolitve staršev igralca ne morete dodati'),
 });
 export type PlayerValues = z.input<typeof playerSchema>;
 export type PlayerInput = z.output<typeof playerSchema>;

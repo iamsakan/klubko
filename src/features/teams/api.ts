@@ -102,7 +102,7 @@ async function setTeamCoaches(teamId: string, coachIds: string[]) {
 // -------------------------------------------------------------------------------------
 
 const PLAYER_FIELDS =
-  'id, club_id, team_id, first_name, last_name, birth_date, jersey_number, team:teams(id, name, color)';
+  'id, club_id, team_id, first_name, last_name, birth_date, jersey_number, guardian_consent_at, team:teams(id, name, color)';
 
 // Igralci kluba, ki jih uporabnik sme videti; s teamId samo igralci te ekipe.
 // guardian_count = število povezanih staršev (admin in trener vidita vse povezave igralca – RLS).
@@ -158,6 +158,8 @@ function toPlayerRow(input: PlayerInput) {
     birth_date: input.birthDate,
     jersey_number: input.jerseyNumber,
     team_id: input.teamId,
+    // čas potrditve privolitve; brez nove potrditve ostane, kar je že zapisano
+    ...(input.guardianConsent ? { guardian_consent_at: new Date().toISOString() } : {}),
   };
 }
 

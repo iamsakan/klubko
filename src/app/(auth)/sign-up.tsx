@@ -5,14 +5,16 @@ import { StyleSheet, View } from 'react-native';
 import { authErrorMessage, signUp } from '@/features/auth/api';
 import { AuthLayout } from '@/features/auth/AuthLayout';
 import { signUpSchema } from '@/features/auth/schemas';
+import { LegalLinks } from '@/features/legal/LegalLinks';
 import { validate, type FieldErrors } from '@/lib/validation';
-import { Button, colors, Notice, spacing, Text, TextField } from '@/ui';
+import { Button, CheckboxField, colors, Notice, spacing, Text, TextField } from '@/ui';
 
 export default function SignUpScreen() {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [errors, setErrors] = useState<FieldErrors<typeof signUpSchema>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -20,7 +22,7 @@ export default function SignUpScreen() {
   const [sentTo, setSentTo] = useState<string | null>(null);
 
   async function handleSubmit() {
-    const result = validate(signUpSchema, { fullName, email, password, confirmPassword });
+    const result = validate(signUpSchema, { fullName, email, password, confirmPassword, termsAccepted });
     setErrors(result.errors ?? {});
     if (!result.data) return;
 
@@ -89,6 +91,15 @@ export default function SignUpScreen() {
         autoComplete="new-password"
         onSubmitEditing={handleSubmit}
       />
+      <View style={styles.terms}>
+        <CheckboxField
+          label="Strinjam se s pogoji in politiko zasebnosti"
+          checked={termsAccepted}
+          onChange={setTermsAccepted}
+          error={errors.termsAccepted}
+        />
+        <LegalLinks />
+      </View>
       {formError ? <Notice tone="danger" text={formError} /> : null}
       <Button label="Ustvari račun" size="lg" loading={loading} onPress={handleSubmit} />
 
@@ -101,5 +112,6 @@ export default function SignUpScreen() {
 }
 
 const styles = StyleSheet.create({
+  terms: { gap: spacing.xs },
   footer: { gap: spacing.sm, marginTop: spacing.md },
 });

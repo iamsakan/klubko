@@ -470,6 +470,7 @@ export type Database = {
           club_id: string;
           created_at: string;
           first_name: string;
+          guardian_consent_at: string | null;
           id: string;
           jersey_number: number | null;
           last_name: string;
@@ -481,6 +482,7 @@ export type Database = {
           club_id: string;
           created_at?: string;
           first_name: string;
+          guardian_consent_at?: string | null;
           id?: string;
           jersey_number?: number | null;
           last_name: string;
@@ -491,6 +493,7 @@ export type Database = {
           club_id?: string;
           created_at?: string;
           first_name?: string;
+          guardian_consent_at?: string | null;
           id?: string;
           jersey_number?: number | null;
           last_name?: string;
@@ -520,6 +523,7 @@ export type Database = {
           full_name: string;
           id: string;
           phone: string | null;
+          terms_accepted_at: string | null;
         };
         ComputedFields: never;
         Insert: {
@@ -528,6 +532,7 @@ export type Database = {
           full_name?: string;
           id: string;
           phone?: string | null;
+          terms_accepted_at?: string | null;
         };
         Update: {
           created_at?: string;
@@ -535,6 +540,7 @@ export type Database = {
           full_name?: string;
           id?: string;
           phone?: string | null;
+          terms_accepted_at?: string | null;
         };
         Relationships: [];
       };

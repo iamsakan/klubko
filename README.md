@@ -115,6 +115,7 @@ src/
     onboarding/        ustvari klub ali se pridruži s kodo
     admin/  trener/  stars/   zavihki posamezne vloge (_layout.tsx določa zavihke)
     index.tsx          preusmeri na pravo vlogo glede na prijavo in članstvo
+    zasebnost.tsx, pogoji.tsx   javni strani; besedilo je v features/legal/content.ts
   features/            moduli: vsak ima api.ts, hooks.ts, schemas.ts, components/, screens/
     auth/              AuthProvider (kdo je prijavljen, izbrani klub, vloga)
     clubs/             ustvarjanje kluba, pridružitev, kode

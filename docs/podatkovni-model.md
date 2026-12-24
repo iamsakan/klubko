@@ -56,6 +56,7 @@ erDiagram
         text full_name
         text email
         text phone
+        timestamptz terms_accepted_at
     }
     clubs {
         uuid id PK
@@ -92,6 +93,7 @@ erDiagram
         text last_name
         date birth_date
         int jersey_number
+        timestamptz guardian_consent_at
     }
     player_guardians {
         uuid player_id PK
@@ -162,7 +164,8 @@ erDiagram
 ### Jedro (klub, člani, ekipe, igralci)
 
 - **`profiles`** – ime, e-pošta in telefon uporabnika. Vrstico ob registraciji samodejno ustvari trigger
-  `handle_new_user` iz `auth.users` (prijavo vodi Supabase Auth).
+  `handle_new_user` iz `auth.users` (prijavo vodi Supabase Auth). `terms_accepted_at` je čas, ko je
+  uporabnik ob registraciji sprejel pogoje in politiko zasebnosti (prazen pri računih izpred uvedbe).
 - **`clubs`** – klub. Ustvari se samo prek RPC `create_club`, ki ustvarjalca hkrati doda kot admina.
 - **`club_members`** – kdo je v katerem klubu in s katero vlogo (`admin`, `trener`, `stars`).
   Ena vrstica na uporabnika in klub.
@@ -170,7 +173,8 @@ erDiagram
   uporabnik pridruži (RPC `join_club`). Za admina kode ni – admin je, kdor klub ustvari.
 - **`teams`** – ekipa (ime, starostna skupina, barva).
 - **`team_coaches`** – kateri trenerji vodijo katero ekipo (ekipa ima lahko več trenerjev).
-- **`players`** – igralec. `team_id` je lahko prazen (igralec še ni razporejen).
+- **`players`** – igralec. `team_id` je lahko prazen (igralec še ni razporejen). `guardian_consent_at` je čas,
+  ko je klub potrdil, da ima privolitev staršev (prazen pri igralcih izpred uvedbe).
 - **`player_guardians`** – povezava starš–otrok. Ustvari se samo prek RPC `link_guardian` (po e-pošti
   starša, ki mora biti že član kluba).
 
@@ -275,6 +279,9 @@ Pravila preverjata `npm run db:test` (pgTAP, [supabase/tests/database](../supaba
 4. Dodaj test pravic in po potrebi testne podatke v `seed.sql`.
 
 ## Znane omejitve
+
+- **Soglasji** (`terms_accepted_at`, `guardian_consent_at`) zahteva aplikacija, baza pa dovoli tudi prazno
+  vrednost, ker je starejše vrstice nimajo. Različice sprejetega besedila ne hranimo.
 
 - **Rok za odgovor o udeležbi** preverja aplikacija po uri naprave in zadnjih podatkih o odpovedi.
   Neposreden zapis v bazo je mogoč tudi po začetku ali odpovedi dogodka.

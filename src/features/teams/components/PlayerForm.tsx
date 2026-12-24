@@ -3,10 +3,19 @@ import { StyleSheet, View } from 'react-native';
 
 import { formatDate } from '@/lib/dates';
 import { validate, type FieldErrors } from '@/lib/validation';
-import { Button, ChipGroup, DateField, Notice, spacing, TextField, type ChipOption } from '@/ui';
+import {
+  Button,
+  CheckboxField,
+  ChipGroup,
+  DateField,
+  Notice,
+  spacing,
+  TextField,
+  type ChipOption,
+} from '@/ui';
 
 import type { Player } from '../api';
-import { playerSchema, type PlayerInput, type PlayerValues } from '../schemas';
+import { newPlayerSchema, playerSchema, type PlayerInput, type PlayerValues } from '../schemas';
 
 // Vrednost čipa "Brez ekipe" (ChipGroup dela z besedilom, v bazi pa je to null)
 const NO_TEAM = 'brez-ekipe';
@@ -39,13 +48,14 @@ export function PlayerForm({
     birthDate: formatDate(player?.birth_date),
     jerseyNumber: player?.jersey_number != null ? String(player.jersey_number) : '',
     teamId: player ? player.team_id : (defaultTeamId ?? null),
+    guardianConsent: false,
   });
   const [errors, setErrors] = useState<FieldErrors<typeof playerSchema>>({});
 
   const options = allowNoTeam ? [...teamOptions, { value: NO_TEAM, label: 'Brez ekipe' }] : teamOptions;
 
   const submit = () => {
-    const result = validate(playerSchema, values);
+    const result = validate(player ? playerSchema : newPlayerSchema, values);
     setErrors(result.errors ?? {});
     if (result.data) onSubmit(result.data);
   };
@@ -88,6 +98,16 @@ export function PlayerForm({
         onToggle={(value) => setValues({ ...values, teamId: value === NO_TEAM ? null : value })}
         error={errors.teamId}
       />
+
+      {/* obvezno pri novem igralcu; pri starejših, ki je še nimajo, jo lahko dopolnimo */}
+      {!player?.guardian_consent_at ? (
+        <CheckboxField
+          label="Potrjujem, da ima klub privolitev staršev za obdelavo podatkov otroka."
+          checked={values.guardianConsent}
+          onChange={(guardianConsent) => setValues({ ...values, guardianConsent })}
+          error={errors.guardianConsent}
+        />
+      ) : null}
 
       {error ? <Notice tone="danger" text={error} /> : null}
       <Button label={submitLabel} size="lg" loading={submitting} onPress={submit} />

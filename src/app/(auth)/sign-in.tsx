@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { authErrorMessage, signIn } from '@/features/auth/api';
 import { AuthLayout } from '@/features/auth/AuthLayout';
 import { signInSchema } from '@/features/auth/schemas';
+import { LegalLinks } from '@/features/legal/LegalLinks';
 import { validate, type FieldErrors } from '@/lib/validation';
 import { Button, colors, Notice, spacing, Text, TextField } from '@/ui';
 
@@ -65,6 +66,7 @@ export default function SignInScreen() {
         <Text variant="caption" color={colors.textSubtle} align="center">
           Imate kodo kluba? Najprej se prijavite ali ustvarite račun.
         </Text>
+        <LegalLinks />
       </View>
     </AuthLayout>
   );

@@ -27,6 +27,7 @@ export const signUpSchema = z
     email,
     password: newPassword,
     confirmPassword: z.string(),
+    termsAccepted: z.boolean().refine((v) => v, 'Za registracijo se morate strinjati s pogoji'),
   })
   // dodatno pravilo čez več polj: gesli se morata ujemati (napaka se pokaže pri confirmPassword)
   .refine((v) => v.password === v.confirmPassword, {

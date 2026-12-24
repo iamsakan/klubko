@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { PlayerAttendance } from '@/features/attendance/components';
 import { useAuth } from '@/features/auth/AuthProvider';
-import { ageLabel, formatDate } from '@/lib/dates';
+import { ageLabel, formatDate, toLocalDate } from '@/lib/dates';
 import { errorMessage } from '@/lib/errors';
 import { isStaff } from '@/lib/roles';
 import {
@@ -142,6 +142,20 @@ export function PlayerScreen() {
         />
         <Divider />
         <ListItem icon="people-outline" title={data.team?.name ?? 'Brez ekipe'} subtitle="Ekipa" />
+        {staff ? (
+          <>
+            <Divider />
+            <ListItem
+              icon="shield-checkmark-outline"
+              title={
+                data.guardian_consent_at
+                  ? `Potrjena ${formatDate(toLocalDate(data.guardian_consent_at))}`
+                  : 'Ni potrjena'
+              }
+              subtitle="Privolitev staršev"
+            />
+          </>
+        ) : null}
       </Card>
 
       {!staff ? (

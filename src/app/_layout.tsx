@@ -3,6 +3,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
 import { AuthProvider } from '@/features/auth/AuthProvider';
+import { stackScreenOptions } from '@/features/shell/stackOptions';
 import { queryClient } from '@/lib/queryClient';
 import { colors } from '@/ui';
 
@@ -14,7 +15,11 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <StatusBar style="light" />
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }} />
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
+          {/* javni strani imata glavo s puščico nazaj, ker nista v nobenem zavihku */}
+          <Stack.Screen name="zasebnost" options={stackScreenOptions} />
+          <Stack.Screen name="pogoji" options={stackScreenOptions} />
+        </Stack>
       </AuthProvider>
     </QueryClientProvider>
   );

@@ -20,7 +20,7 @@ import {
   Text,
 } from '@/ui';
 
-// Zaslon "Več" (enak za vse vloge): profil, kode kluba (samo admin), moji klubi in odjava.
+// Zaslon "Več" (enak za vse vloge): profil, kode kluba (samo admin), moji klubi, pravne strani in odjava.
 export function MoreScreen() {
   const { profile, club, role, memberships, selectClub, signOut } = useAuth();
   const name = profile?.full_name || profile?.email || '';
@@ -78,6 +78,21 @@ export function MoreScreen() {
           icon="add"
           title="Pridruži se klubu ali ustvari novega"
           onPress={() => router.push('/onboarding')}
+        />
+      </Card>
+
+      <SectionTitle title="Pravno" />
+      <Card padded={false}>
+        <ListItem
+          icon="lock-closed-outline"
+          title="Politika zasebnosti"
+          onPress={() => router.push('/zasebnost')}
+        />
+        <Divider />
+        <ListItem
+          icon="document-text-outline"
+          title="Pogoji uporabe"
+          onPress={() => router.push('/pogoji')}
         />
       </Card>
 

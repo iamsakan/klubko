@@ -57,13 +57,19 @@ export async function signIn(email: string, password: string) {
 
 // Vrne needsConfirmation = true, če mora uporabnik najprej potrditi e-pošto
 // (v oblaku privzeto vklopljeno; lokalno izklopljeno, zato je takoj prijavljen).
-export async function signUp(input: { email: string; password: string; fullName: string }) {
+export async function signUp(input: {
+  email: string;
+  password: string;
+  fullName: string;
+  termsAccepted: boolean;
+}) {
   const { data, error } = await supabase.auth.signUp({
     email: input.email,
     password: input.password,
     options: {
       emailRedirectTo: authRedirectUrl(),
-      data: { full_name: input.fullName }, // trigger handle_new_user ga zapiše v profiles
+      // trigger handle_new_user zapiše v profiles ime in ob soglasju trenutni čas (terms_accepted_at)
+      data: { full_name: input.fullName, terms_accepted: input.termsAccepted },
     },
   });
   if (error) throw error;

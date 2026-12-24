@@ -153,7 +153,9 @@ vsebnik dovoljenje za branje mape `supabase/functions`.
 Zgornji koraki zadoščajo za preizkus v ekipi. Preden aplikacijo uporabljajo pravi klubi, starši in otroci,
 mora biti izpolnjeno vse spodaj.
 
-- [ ] **Politika zasebnosti.** Javna stran, ki pove, katere podatke zbiramo (imena, e-pošta, telefon,
+- [ ] **Politika zasebnosti.** Strani `/zasebnost` in `/pogoji` sta pripravljeni
+      ([content.ts](../src/features/legal/content.ts)); pred objavo vpišite `CONTACT_EMAIL` in besedili
+      preglejte. Javna stran mora povedati, katere podatke zbiramo (imena, e-pošta, telefon,
       podatki o otrocih, prisotnost, rezultati, računi), zakaj, kako dolgo jih hranimo, kdo jih obdeluje
       (Supabase, Vercel) in kako uporabnik uveljavlja pravice po GDPR. Povezava na
       registraciji in v »Več«.
