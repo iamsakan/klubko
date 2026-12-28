@@ -42,6 +42,9 @@ jobs:
     name: Database tests
     runs-on: ubuntu-latest
     steps:
+      - name: Reserve Supabase ports
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54420-54429
+
       - name: Checkout
         uses: actions/checkout@v4
 
