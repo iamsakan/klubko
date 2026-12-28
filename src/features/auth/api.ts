@@ -7,6 +7,8 @@ import { Platform } from 'react-native';
 
 import { supabase } from '@/lib/supabase';
 
+import type { ProfileInput } from './schemas';
+
 // 'admin' | 'trener' | 'stars' – tip in imena vlog so v src/lib/roles.ts
 export type { ClubRole } from '@/lib/roles';
 
@@ -16,6 +18,22 @@ export async function fetchProfile(userId: string) {
     .from('profiles')
     .select('id, full_name, email, phone')
     .eq('id', userId)
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export type ProfileUpdateInput = Pick<ProfileInput, 'fullName'> & Partial<Pick<ProfileInput, 'phone'>>;
+
+export async function updateProfile(userId: string, input: ProfileUpdateInput) {
+  const { data, error } = await supabase
+    .from('profiles')
+    .update({
+      full_name: input.fullName,
+      ...(input.phone === undefined ? {} : { phone: input.phone || null }),
+    })
+    .eq('id', userId)
+    .select('id, full_name, email, phone')
     .single();
   if (error) throw error;
   return data;

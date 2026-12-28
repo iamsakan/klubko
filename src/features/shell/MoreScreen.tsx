@@ -27,7 +27,10 @@ export function MoreScreen() {
 
   return (
     <Screen title="Več">
-      <Card>
+      <Card
+        accessibilityLabel="Moj profil"
+        onPress={role ? () => router.push(`/${role}/more/profile`) : undefined}
+      >
         <View style={styles.profile}>
           <Avatar name={name} size={52} />
           <View style={styles.flex}>
@@ -38,7 +41,11 @@ export function MoreScreen() {
                 {ROLE_LABELS[role]} · {club.name}
               </Text>
             ) : null}
+            <Text variant="caption" color={colors.textSubtle}>
+              Uredite svoj profil
+            </Text>
           </View>
+          <Icon name="create-outline" size={20} color={colors.textMuted} />
         </View>
       </Card>
 
