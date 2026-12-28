@@ -133,6 +133,12 @@ docs/                  podatkovni model in navodila za module
 
 Projekt ima dve vrsti testov. Pred oddajo PR naj gredo skozi oboji (in `npm run check`).
 
+Vsak pull request in vsak push v `main` samodejno sproži GitHub Actions workflow
+[CI](.github/workflows/ci.yml) z Node.js 22. Job `app` namesti odvisnosti, izvede `npm run check`,
+`npm test` in `npm run build:web`; za gradnjo uporablja nadomestne Supabase vrednosti, ne skrivnosti.
+Job `db` zažene lokalno bazo in pgTAP teste. Uporablja Supabase CLI `3.6.0`, enako različico kot
+projektni lockfile; ob posodobitvi CLI uskladite tudi workflow.
+
 ### Testi komponent (Jest)
 
 ```bash
