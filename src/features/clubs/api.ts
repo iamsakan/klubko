@@ -36,3 +36,42 @@ export async function regenerateJoinCode(clubId: string, role: ClubRole) {
   if (error) throw error;
   return data;
 }
+
+// Člani izbranega kluba. Podrobnosti profila omeji RLS glede na članstvo.
+export async function fetchClubMembers(clubId: string) {
+  const { data, error } = await supabase
+    .from('club_members')
+    .select('user_id, role, created_at, profile:profiles(full_name, email, phone)')
+    .eq('club_id', clubId)
+    .order('role')
+    .order('created_at');
+  if (error) throw error;
+  return data;
+}
+export type ClubMember = Awaited<ReturnType<typeof fetchClubMembers>>[number];
+
+// Spremeni vlogo člana; RLS dovoli samo adminu, sprožilec pa ščiti zadnjega admina.
+export async function updateClubMemberRole(clubId: string, userId: string, role: ClubRole) {
+  const { data, error } = await supabase
+    .from('club_members')
+    .update({ role })
+    .eq('club_id', clubId)
+    .eq('user_id', userId)
+    .select('user_id')
+    .single();
+  if (error) throw error;
+  return data.user_id;
+}
+
+// Admin odstrani drugega člana; vsak uporabnik lahko odstrani tudi svoje članstvo.
+export async function removeClubMember(clubId: string, userId: string) {
+  const { data, error } = await supabase
+    .from('club_members')
+    .delete()
+    .eq('club_id', clubId)
+    .eq('user_id', userId)
+    .select('user_id')
+    .single();
+  if (error) throw error;
+  return data.user_id;
+}
