@@ -1,1 +1,3 @@
-it('namerna napaka', () => { expect(1).toBe(2); });
+it('namerna napaka', () => {
+  expect(1).toBe(2);
+});
