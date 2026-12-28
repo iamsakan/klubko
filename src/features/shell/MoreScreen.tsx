@@ -45,6 +45,15 @@ export function MoreScreen() {
       {/* admin: obe kodi in "Nova koda"; trener: samo koda za starše, brez spreminjanja */}
       {isStaff(role) && club ? <JoinCodesCard clubId={club.id} canRegenerate={role === 'admin'} /> : null}
 
+      {role === 'admin' && club ? (
+        <Button
+          label="Nastavitve kluba"
+          variant="secondary"
+          icon="settings-outline"
+          onPress={() => router.push('/admin/more/settings')}
+        />
+      ) : null}
+
       <SectionTitle title="Moji klubi" />
       <Card padded={false}>
         {memberships.map((m) => {

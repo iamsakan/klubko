@@ -15,6 +15,7 @@ Shema nastane iz migracij v [supabase/migrations](../supabase/migrations) (po vr
 | `20261211230343_besedila_napak.sql`            | poenotena sporočila napak v RPC (vikanje)                                                        |
 | `20261212103828_povezave_na_profile.sql`       | tuji ključi `user_id → profiles`, da lahko k vrstici naložimo ime osebe                          |
 | `20261212183519_clanstvo_v_klubu.sql`          | pravice trenerja in starša vezane na članstvo; pospravljanje ob izstopu; zaščita zadnjega admina |
+| `20261228160000_nastavitve_kluba.sql`          | neobvezna prejemnik plačila in IBAN kluba                                                        |
 
 Vsaka politika RLS ima v migraciji komentar, kaj dovoli (`-- BERE: …`, `-- UREJA: …`). Tam je vedno
 natančen odgovor; ta dokument je povzetek.
@@ -61,6 +62,8 @@ erDiagram
         uuid id PK
         text name
         text city
+        text payment_recipient "neobvezno"
+        text iban "neobvezno, brez presledkov"
         uuid created_by
     }
     club_members {
@@ -164,6 +167,8 @@ erDiagram
 - **`profiles`** – ime, e-pošta in telefon uporabnika. Vrstico ob registraciji samodejno ustvari trigger
   `handle_new_user` iz `auth.users` (prijavo vodi Supabase Auth).
 - **`clubs`** – klub. Ustvari se samo prek RPC `create_club`, ki ustvarjalca hkrati doda kot admina.
+  Neobvezna `payment_recipient` in `iban` sta vidna članom kluba; ureja ju admin. IBAN se shrani brez
+  presledkov in z velikimi črkami. Preverja se oblika, ne pa kontrolna vsota ali obstoj računa.
 - **`club_members`** – kdo je v katerem klubu in s katero vlogo (`admin`, `trener`, `stars`).
   Ena vrstica na uporabnika in klub.
 - **`club_join_codes`** – po ena koda na klub za vlogo `trener` in za vlogo `stars`. Z njo se nov

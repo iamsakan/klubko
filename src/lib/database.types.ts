@@ -118,23 +118,29 @@ export type Database = {
           city: string | null;
           created_at: string;
           created_by: string | null;
+          iban: string | null;
           id: string;
           name: string;
+          payment_recipient: string | null;
         };
         ComputedFields: never;
         Insert: {
           city?: string | null;
           created_at?: string;
           created_by?: string | null;
+          iban?: string | null;
           id?: string;
           name: string;
+          payment_recipient?: string | null;
         };
         Update: {
           city?: string | null;
           created_at?: string;
           created_by?: string | null;
+          iban?: string | null;
           id?: string;
           name?: string;
+          payment_recipient?: string | null;
         };
         Relationships: [];
       };
