@@ -38,8 +38,13 @@ Pravila za vseh šest članov ekipe. Namen: `main` vedno deluje in vsako spremem
    ```bash
    npm run check     # tipi + lint
    npm test          # Jest
+   npm run build:web # spletna produkcijska gradnja
    npm run db:test   # pgTAP
    ```
+
+   GitHub Actions ob vsakem pull requestu in pushu v `main` samodejno izvede preverjanja iz workflowa
+   [CI](.github/workflows/ci.yml), vključno z gradnjo spletne aplikacije in testi baze. Za CI niso
+   potrebni produkcijski Supabase ključi.
 
 2. Odpri PR v `main`. V opisu napiši:
    - **kaj** se spremeni in **zakaj** (povezava na nalogo, če obstaja),
