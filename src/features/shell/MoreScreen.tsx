@@ -5,6 +5,8 @@ import { StyleSheet, View } from 'react-native';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { DeleteAccountButton } from '@/features/auth/DeleteAccountButton';
 import { JoinCodesCard } from '@/features/clubs/JoinCodesCard';
+import { useRemoveClubMember } from '@/features/clubs/hooks';
+import { errorMessage } from '@/lib/errors';
 import { isStaff, ROLE_LABELS } from '@/lib/roles';
 import {
   Avatar,
@@ -14,19 +16,43 @@ import {
   Divider,
   Icon,
   ListItem,
+  Notice,
   Screen,
   SectionTitle,
   spacing,
   Text,
+  useConfirm,
 } from '@/ui';
 
-// Zaslon "Več" (enak za vse vloge): profil, kode kluba (samo admin), moji klubi in odjava.
+// Zaslon "Več" (enak za vse vloge): profil, člani, moji klubi, izstop in odjava.
 export function MoreScreen() {
-  const { profile, club, role, memberships, selectClub, signOut } = useAuth();
+  const { profile, club, role, userId, memberships, selectClub, refresh, signOut } = useAuth();
+  const leaveClub = useRemoveClubMember();
+  const { confirm, dialog } = useConfirm();
   const name = profile?.full_name || profile?.email || '';
+
+  const onLeaveClub = async () => {
+    if (!club || !userId || leaveClub.isPending) return;
+
+    const ok = await confirm({
+      title: `Izstopim iz kluba ${club.name}?`,
+      message:
+        'Po izstopu ne boste več videli podatkov tega kluba. Če ste zadnji admin, bo baza izstop zavrnila; najprej določite drugega admina ali izbrišite klub.',
+      confirmLabel: 'Izstopi',
+    });
+    if (ok) {
+      leaveClub.mutate(userId, {
+        onSuccess: async () => {
+          await refresh();
+          router.replace('/');
+        },
+      });
+    }
+  };
 
   return (
     <Screen title="Več">
+      {dialog}
       <Card>
         <View style={styles.profile}>
           <Avatar name={name} size={52} />
@@ -44,6 +70,15 @@ export function MoreScreen() {
 
       {/* admin: obe kodi in "Nova koda"; trener: samo koda za starše, brez spreminjanja */}
       {isStaff(role) && club ? <JoinCodesCard clubId={club.id} canRegenerate={role === 'admin'} /> : null}
+
+      {role === 'admin' ? (
+        <Button
+          label="Člani kluba"
+          variant="secondary"
+          icon="people-outline"
+          onPress={() => router.push('/admin/more/members')}
+        />
+      ) : null}
 
       <SectionTitle title="Moji klubi" />
       <Card padded={false}>
@@ -80,6 +115,18 @@ export function MoreScreen() {
           onPress={() => router.push('/onboarding')}
         />
       </Card>
+
+      {club && userId ? (
+        <>
+          <Button
+            label="Izstopi iz kluba"
+            variant="danger"
+            loading={leaveClub.isPending}
+            onPress={() => void onLeaveClub()}
+          />
+          {leaveClub.isError ? <Notice tone="danger" text={errorMessage(leaveClub.error)} /> : null}
+        </>
+      ) : null}
 
       <Button label="Odjava" variant="secondary" icon="log-out-outline" onPress={signOut} />
       <DeleteAccountButton />
