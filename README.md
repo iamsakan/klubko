@@ -155,9 +155,13 @@ Lokalna baza mora teči (`npm run db:start`), nato:
 npm run db:test
 ```
 
-- Testi so v [supabase/tests/database](supabase/tests/database), npr.
-  [rls_stars.test.sql](supabase/tests/database/rls_stars.test.sql): starš vidi svojega otroka, tujega igralca pa ne.
-  [clanstvo.test.sql](supabase/tests/database/clanstvo.test.sql): pravice so vezane na članstvo v klubu, zadnji admin je zaščiten.
+- Testi so v [supabase/tests/database](supabase/tests/database):
+  - [rls_stars.test.sql](supabase/tests/database/rls_stars.test.sql): pravice staršev in odgovori na dogodke.
+  - [clanstvo.test.sql](supabase/tests/database/clanstvo.test.sql): članstvo in zaščita zadnjega admina.
+  - [prisotnost.test.sql](supabase/tests/database/prisotnost.test.sql): vpis in pregled prisotnosti.
+  - [brisanje_racuna.test.sql](supabase/tests/database/brisanje_racuna.test.sql): pravice pri brisanju računa.
+  - [jedro_rls.test.sql](supabase/tests/database/jedro_rls.test.sql): RLS, anon in dostop med vlogami in klubi.
+  - [jedro_rpc.test.sql](supabase/tests/database/jedro_rpc.test.sql): ustvarjanje in pridružitev klubu, skrbniki in kode.
 - Vsak test si sam pripravi podatke v transakciji in jih na koncu z `rollback` pobriše, zato ni odvisen od
   `seed.sql` in v bazi ničesar ne pusti.
 - Uporabnika "prijaviš" z `set local role authenticated` in `set local request.jwt.claims = '{"sub": "<id>"}'`
